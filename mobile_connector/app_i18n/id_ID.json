@@ -17,7 +17,9 @@
     "banner": "Draf disimpan pukul {{time}}",
     "resume": "Lanjutkan",
     "remove": "Hapus draf",
-    "saved": "Draf disimpan di ponsel"
+    "saved": "Draf disimpan di ponsel",
+    "conflictTitle": "Diubah di Odoo",
+    "conflictMessage": "Saat draf Anda menunggu, Odoo mengubah: {{fields}}. Kolom ini memakai nilai di Odoo; semua yang lain yang Anda ketik dikembalikan."
   },
   "upload": {
     "sending": "Mengirim {{percent}}%"
@@ -70,7 +72,18 @@
     "confirm": "Konfirmasi",
     "computing": "menghitung..."
   },
+  "bulk": {
+    "select": "Pilih beberapa",
+    "selectAll": "Pilih semua",
+    "approve": "Setujui ({{count}})",
+    "approved": "{{count}} disetujui",
+    "partial": "{{done}} disetujui, {{failed}} tidak: {{error}}"
+  },
   "record": {
+    "otherActions": "Tindakan lain",
+    "fieldHelp": "Penjelasan kolom ini",
+    "new": "Baru: {{name}}",
+    "create": "Buat",
     "unavailableTitle": "Tidak tersedia lagi",
     "unavailableMessage": "Data ini telah dihapus atau Anda tidak lagi memiliki akses untuk melihatnya.",
     "conflictTitle": "Data telah berubah",
@@ -83,13 +96,18 @@
     "attached": "Terlampir",
     "photoTaken": "Foto diambil (ketuk untuk mengulang)",
     "recentMessages": "Pesan terbaru",
+    "yourTask": "Tugas Anda di sini",
+    "toDecide": "Untuk memutuskan",
     "cannotSave": "Tidak dapat menyimpan",
     "cannotRun": "Tidak dapat menjalankan tindakan",
     "cannotAttach": "Tidak dapat melampirkan",
     "cannotUpdate": "Tidak dapat memperbarui",
     "moreLines": "Baris yang tidak ditampilkan: {{count}}",
     "openFull": "Formulir lengkap / ubah",
-    "readOnly": "Anda dapat melihat catatan ini tetapi tidak dapat mengubahnya."
+    "readOnly": "Anda dapat melihat catatan ini tetapi tidak dapat mengubahnya.",
+    "addPhoto": "Ambil foto",
+    "scanCode": "Pindai kode",
+    "moreOptionsCount": "Opsi lainnya ({{count}} kolom kosong)"
   },
   "lines": {
     "add": "Tambah baris",
@@ -141,6 +159,11 @@
     "session_lost": "Sesi di server telah berakhir. Silakan masuk lagi."
   },
   "setup": {
+    "specifyDatabase": "Pilih basis data",
+    "enterPassword": "Masukkan kata sandi",
+    "enterUsername": "Masukkan email atau nama pengguna",
+    "hidePassword": "Sembunyikan kata sandi",
+    "showPassword": "Tampilkan kata sandi",
     "language": "Bahasa",
     "serverInfo": "Informasi server",
     "addServer": "Tambah server",
@@ -182,12 +205,15 @@
     "settings": "Pengaturan",
     "dashboard": "Ringkasan",
     "opportunities": "Peluang",
-    "payroll": "Slip gaji"
+    "payroll": "Slip gaji",
+    "workorders": "Perintah kerja",
+    "tasks": "Tugas"
   },
   "home": {
     "greeting": "Halo, {{name}}",
     "pending": "Tugas yang perlu ditangani: {{count}}",
     "nothingUrgent": "Tidak ada yang mendesak",
+    "viewTasks": "Lihat tugas",
     "overdue": "Terlambat: {{count}}",
     "noFeatureTitle": "Belum ada fitur",
     "noFeatureDescription": "Akun Anda tidak memiliki akses ke fitur apa pun di aplikasi, atau modul mobile terkait belum dipasang. Hubungi administrator Anda.",
@@ -199,7 +225,12 @@
       "hint": "Seret ≡ untuk mengurutkan ulang, matikan yang tidak Anda perlukan. Hanya yang boleh Anda gunakan yang ditampilkan.",
       "drag": "Seret untuk mengurutkan ulang",
       "locked": "Selalu tampil (ditentukan perusahaan Anda)",
-      "reset": "Pulihkan bawaan"
+      "reset": "Pulihkan bawaan",
+      "center": "Tombol tengah",
+      "centerHint": "Tombol bulat di tengah bilah tab, satu ketukan dari setiap layar. Pilih yang paling sering Anda lakukan.",
+      "centerDefault": "Bawaan (aksi cepat pertama)",
+      "centerAssistant": "Tanya asisten",
+      "centerNone": "Tanpa tombol tengah"
     },
     "announcements": "Pengumuman",
     "attendanceCard": "Kartu absensi",
@@ -238,8 +269,14 @@
       "crmFollowup": "Tindak lanjut",
       "crmTeam": "Pipeline tim",
       "payroll": "Slip gaji",
-      "payrollAll": "Semua slip gaji"
-    }
+      "payrollAll": "Semua slip gaji",
+      "workorders": "Perintah kerja",
+      "tasks": "Tugas saya",
+      "dayPlan": "Rencana hari ini"
+    },
+    "hello": "Halo 👋",
+    "showAllFeatures": "Tampilkan semua fitur",
+    "showFewerFeatures": "Tampilkan lebih sedikit fitur"
   },
   "settings": {
     "title": "Pengaturan",
@@ -286,7 +323,9 @@
       "minutes": "{{count}} mnt",
       "hours": "{{count}} j",
       "yesterday": "Kemarin"
-    }
+    },
+    "direct": "Pesan langsung dan pemberitahuan lain",
+    "groupUnread": "{{count}} belum dibaca"
   },
   "activities": {
     "title": "Tugas",
@@ -297,6 +336,8 @@
       "all": "Semua"
     },
     "empty": "Tidak ada tugas",
+    "waiting": "Menunggu keputusan Anda",
+    "assigned": "Ditugaskan kepada Anda",
     "done": "Selesai",
     "markDoneTitle": "Tandai selesai",
     "feedback": "Umpan balik (opsional)",
@@ -304,6 +345,7 @@
     "completed": "Ditandai selesai"
   },
   "timeoff": {
+    "days_one": "{{count}} hari",
     "title": "Cuti",
     "fields": {
       "employee_id": "Karyawan",
@@ -359,6 +401,8 @@
     "cannotCheck": "Tidak dapat absen",
     "workingSince": "Bekerja sejak {{time}}",
     "notCheckedIn": "Belum absen masuk",
+    "forgotTitle": "Belum absen pulang sejak {{time}}",
+    "forgotHint": "Absen pulang sekarang, lalu minta atasan memperbaiki jamnya.",
     "today": "Hari ini: {{hours}}",
     "lastOut": " · pulang pukul {{time}}",
     "locating": "Mencari posisi Anda...",
@@ -484,15 +528,31 @@
       "to_approve": "Setujui pembelian",
       "to_approveEmpty": "Tidak ada pesanan pembelian yang menunggu persetujuan",
       "mine": "Pesanan pembelian saya",
-      "mineEmpty": "Anda belum memiliki pesanan pembelian"
+      "mineEmpty": "Anda belum memiliki pesanan pembelian",
+      "share": "Kirim ke pemasok",
+      "stage": {
+        "quotations": "Permintaan penawaran",
+        "orders": "Pesanan dikonfirmasi",
+        "all": "Semua"
+      }
     },
     "sale": {
       "title": "Penawaran",
       "to_approve": "Konfirmasi penawaran",
       "to_approveEmpty": "Tidak ada penawaran yang menunggu konfirmasi",
       "mine": "Penawaran saya",
-      "mineEmpty": "Anda belum memiliki penawaran"
-    }
+      "mineEmpty": "Anda belum memiliki penawaran",
+      "share": "Kirim ke pelanggan",
+      "new": "Penawaran baru",
+      "newTitle": "penawaran",
+      "stage": {
+        "quotations": "Penawaran",
+        "orders": "Pesanan berhasil",
+        "all": "Semua"
+      }
+    },
+    "edit": "Ubah / tambah produk",
+    "total": "Total"
   },
   "employees": {
     "title": "Direktori",
@@ -515,9 +575,13 @@
   "menus": {
     "title": "Aplikasi Odoo",
     "empty": "Tidak ada data",
-    "appGone": "Aplikasi ini tidak lagi tersedia untuk akun Anda"
+    "appGone": "Aplikasi ini tidak lagi tersedia untuk akun Anda",
+    "emptyFiltered": "Tidak ada catatan dengan filter yang aktif",
+    "emptyFilteredHint": "Odoo menerapkan filter pada daftar ini. Hapus untuk melihat semua catatan.",
+    "clearFilters": "Hapus filter"
   },
   "offline": {
+    "stale": "Tidak dapat menghubungi server: menampilkan data yang tersimpan di ponsel ini. Ketuk untuk mencoba lagi.",
     "waiting": "Menunggu jaringan: {{count}}",
     "hint": "Dikirim otomatis saat Odoo menjawab. Ketuk untuk mencoba sekarang.",
     "sending": "Mengirim...",
@@ -607,6 +671,8 @@
   },
   "trips": {
     "title": "Perjalanan hari ini",
+    "late": "Terlambat, dijadwalkan {{date}}",
+    "lateSection": "Tidak dikerjakan sesuai harinya",
     "emptyTitle": "Tidak ada perjalanan hari ini",
     "emptyDescription": "Dispatcher merencanakan perjalanan di Odoo; perjalanan muncul di sini.",
     "states": {
@@ -780,5 +846,138 @@
     "earnings": "Pendapatan",
     "deductions": "Potongan",
     "other": "Lainnya"
+  },
+  "thread": {
+    "title": "Percakapan",
+    "note": "Catatan internal",
+    "message": "Kirim pesan",
+    "internal": "Internal",
+    "notePlaceholder": "Catatan untuk rekan… ketik @ untuk menyebut",
+    "messagePlaceholder": "Pesan untuk pengikut…",
+    "emailed": "Akan dikirim lewat email ke: {{names}}",
+    "send": "Kirim",
+    "addPhoto": "Tambah foto",
+    "removePhoto": "Hapus foto",
+    "photo": "Foto",
+    "empty": "Belum ada percakapan",
+    "emptyHint": "Tulis catatan pertama, ketik @ untuk bertanya ke rekan, atau kirim foto.",
+    "readOnly": "Anda hanya dapat membaca percakapan ini.",
+    "openRecord": "Buka catatan",
+    "cannotSend": "Belum terkirim",
+    "cardEmpty": "Belum ada percakapan. Tanyakan rekan atau tinggalkan catatan di sini.",
+    "write": "Tulis catatan atau balas"
+  },
+  "workorders": {
+    "title": "Perintah kerja",
+    "fallbackTitle": "Perintah kerja",
+    "changed": "Perintah kerja ini baru diperbarui",
+    "scope": {
+      "todo": "Harus dikerjakan",
+      "mine": "Sedang saya kerjakan"
+    },
+    "empty": "Tidak ada perintah kerja",
+    "emptyMine": "Anda belum memulai perintah kerja",
+    "start": "Mulai",
+    "pause": "Jeda",
+    "finish": "Selesai",
+    "working": "Anda sedang mengerjakannya",
+    "quantity": "Sisa {{qty}} {{uom}}",
+    "durations": "Terpakai {{spent}} / rencana {{expected}}",
+    "minutes": "{{value}} mnt",
+    "hours": "{{value}} jam",
+    "hoursMinutes": "{{hours}} jam {{minutes}} mnt",
+    "fields": {
+      "product_id": "Produk",
+      "qty_remaining": "Jumlah tersisa",
+      "workcenter_id": "Pusat kerja",
+      "production_id": "Order produksi",
+      "duration_expected": "Durasi rencana (mnt)",
+      "duration": "Waktu terpakai (mnt)"
+    }
+  },
+  "tasks": {
+    "title": "Tugas saya",
+    "fallbackTitle": "Tugas",
+    "changed": "Tugas ini baru diperbarui",
+    "empty": "Anda tidak punya tugas terbuka",
+    "deadline": "Tenggat {{date}}",
+    "start": "Mulai hitung waktu",
+    "stop": "Hentikan dan catat",
+    "done": "Selesai",
+    "timing": "Berjalan: {{time}}",
+    "fields": {
+      "partner_id": "Pelanggan",
+      "project_id": "Proyek",
+      "date_deadline": "Tenggat",
+      "stage_id": "Tahap",
+      "description": "Deskripsi"
+    }
+  },
+  "customers": {
+    "title": "Pelanggan",
+    "due": "Utang",
+    "overdue": "Jatuh tempo {{amount}} ({{count}} faktur, sejak {{date}})",
+    "nothingOverdue": "Tidak ada faktur jatuh tempo",
+    "limit": "Batas kredit {{limit}}: {{percent}}% terpakai",
+    "checkIn": "Check-in kunjungan",
+    "checkedIn": "Kunjungan dicatat dengan lokasi",
+    "checkedInNoPlace": "Kunjungan dicatat (tanpa lokasi)",
+    "call": "Telepon pelanggan",
+    "lastVisit": "Kunjungan terakhir: {{when}} · {{by}}",
+    "newQuotation": "Penawaran baru untuk pelanggan ini",
+    "orders": "Pesanan terbaru",
+    "queuedVisit": "Kunjungan ke {{name}}"
+  },
+  "report": {
+    "title": "Laporan lapangan",
+    "before": "Foto sebelum pekerjaan",
+    "after": "Foto sesudah pekerjaan",
+    "photos_one": "{{count}} foto",
+    "photos": "{{count}} foto",
+    "noPhoto": "Belum ada foto",
+    "shoot": "Ambil",
+    "beforeSent": "Foto sebelum pekerjaan disimpan",
+    "afterSent": "Foto sesudah pekerjaan disimpan",
+    "signature": "Tanda tangan pelanggan",
+    "notSigned": "Belum ditandatangani",
+    "signedBy": "Ditandatangani oleh {{name}} pada {{date}}",
+    "sign": "Pelanggan menandatangani",
+    "signAgain": "Tanda tangan ulang",
+    "signTitle": "Konfirmasi pekerjaan selesai",
+    "signer": "Nama penanda tangan",
+    "signNotice": "Tanda tangan dan nama masuk ke percakapan data: kantor langsung melihatnya di Odoo.",
+    "signedToast": "Tanda tangan {{name}} disimpan"
+  },
+  "dayPlan": {
+    "title": "Rencana hari ini",
+    "left": "Tersisa {{count}} dari {{total}} pelanggan",
+    "allVisited": "Semua {{count}} pelanggan sudah dikunjungi",
+    "route": "Rute perjalanan",
+    "directions": "Petunjuk arah",
+    "late": "terlambat",
+    "km": "{{km}} km",
+    "visited": "Dikunjungi pukul {{time}}",
+    "empty": "Tidak ada pelanggan untuk dikunjungi hari ini",
+    "emptyHint": "Buka pelanggan lalu ketuk \"Kunjungi hari ini\", atau jadwalkan pertemuan dengan pelanggan di Odoo.",
+    "add": "Kunjungi hari ini",
+    "added": "Ditambahkan ke rencana hari ini",
+    "here": "Di sini",
+    "drive": "{{minutes}} menit berkendara"
+  },
+  "quickOrder": {
+    "title": "Pesanan cepat",
+    "chooseCustomer": "Pilih pelanggan",
+    "searchCustomer": "Cari pelanggan…",
+    "searchProduct": "Cari produk, kode…",
+    "more": "Tambah satu",
+    "less": "Kurangi satu",
+    "empty": "Ketuk + untuk menambah produk",
+    "summary_one": "{{count}} produk · perkiraan {{amount}}",
+    "summary": "{{count}} produk · perkiraan {{amount}}",
+    "send": "Kirim pesanan",
+    "sent": "Penawaran {{name}} dibuat · {{amount}}",
+    "queuedTitle_one": "Penawaran untuk {{name}} ({{count}} produk)",
+    "queuedTitle": "Penawaran untuk {{name}} ({{count}} produk)",
+    "open": "Pesanan cepat"
   }
 }

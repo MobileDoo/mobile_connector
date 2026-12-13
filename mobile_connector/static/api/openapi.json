@@ -2,8 +2,8 @@
  "openapi": "3.1.0",
  "info": {
   "title": "MobileDoo API",
-  "version": "1.19",
-  "description": "REST-style JSON API of the **MobileDoo** modules (`mobile_connector` + `mobile_hr`, `mobile_hr_*`,\n`mobile_purchase`, `mobile_sale`, `mobile_stock`, `mobile_delivery_tracking`) for Odoo 16+.\nIt is what the MobileDoo app uses, and it can be used by third-party systems (portals, chat bots,\nother ERPs, integration platforms).\n\n## Conventions\n- Every operation is `POST` with a JSON body (`{}` when empty) and answers\n  `{\"ok\": true, \"data\": ...}` or `{\"ok\": false, \"error\": {\"code\", \"message\"}}` with an HTTP 4xx/5xx status.\n- **Authentication**: `POST /auth/login` once, then `Authorization: Bearer <device_token>`.\n  An invalid/revoked token is answered by Odoo's auth layer with **HTTP 401 and an HTML body** (not JSON).\n- **Rights**: everything runs as the logged-in Odoo user (ACL, record rules, `access` capabilities).\n- **Language**: `X-Mobile-Lang: fr_FR` returns labels and business messages in that language (if enabled on Odoo).\n- **Values**: see `FieldValue` (\"mobile format\"): many2one `[id, \"name\"]`, dates as strings, `false` for empty.\n- **Versioning**: `api_version` from `/info` (currently 1.19). Minor = backwards compatible additions;\n  a different major is incompatible.\n- **Browsers**: CORS is not enabled; call the API from a server.\n\n## Integrating a third-party system\n1. Create a dedicated internal Odoo user with exactly the rights the integration needs.\n2. `POST /auth/login` with a stable `device.device_uid` (e.g. `erp-connector-acme`) and keep the token in a secret store.\n3. Revoke it any time in *Settings > Mobile App > Devices* (or `POST /auth/logout`).\n4. Prefer `/records/{service}/*` and the form spec: business rules, onchanges and customer modules apply as in Odoo.",
+  "version": "1.28",
+  "description": "REST-style JSON API of the **MobileDoo** modules (`mobile_connector` + `mobile_hr`, `mobile_hr_*`,\n`mobile_purchase`, `mobile_sale`, `mobile_stock`, `mobile_mrp`, `mobile_project`, `mobile_delivery_tracking`) for Odoo 16+.\nIt is what the MobileDoo app uses, and it can be used by third-party systems (portals, chat bots,\nother ERPs, integration platforms).\n\n## Conventions\n- Every operation is `POST` with a JSON body (`{}` when empty) and answers\n  `{\"ok\": true, \"data\": ...}` or `{\"ok\": false, \"error\": {\"code\", \"message\"}}` with an HTTP 4xx/5xx status.\n- **Authentication**: `POST /auth/login` once, then `Authorization: Bearer <device_token>`.\n  An invalid/revoked token is answered by Odoo's auth layer with **HTTP 401 and an HTML body** (not JSON).\n- **Rights**: everything runs as the logged-in Odoo user (ACL, record rules, `access` capabilities).\n- **Language**: `X-Mobile-Lang: fr_FR` returns labels and business messages in that language (if enabled on Odoo).\n- **Values**: see `FieldValue` (\"mobile format\"): many2one `[id, \"name\"]`, dates as strings, `false` for empty.\n- **Versioning**: `api_version` from `/info` (currently 1.28). Minor = backwards compatible additions;\n  a different major is incompatible.\n- **Browsers**: CORS is not enabled; call the API from a server.\n\n## Integrating a third-party system\n1. Create a dedicated internal Odoo user with exactly the rights the integration needs.\n2. `POST /auth/login` with a stable `device.device_uid` (e.g. `erp-connector-acme`) and keep the token in a secret store.\n3. Revoke it any time in *Settings > Mobile App > Devices* (or `POST /auth/logout`).\n4. Prefer `/records/{service}/*` and the form spec: business rules, onchanges and customer modules apply as in Odoo.",
   "license": {
    "name": "LGPL-3.0",
    "identifier": "LGPL-3.0-only"
@@ -61,6 +61,10 @@
   {
    "name": "CRM",
    "description": "Opportunities of salespeople (optional module `mobile_crm`; lists and forms: service `crm`)."
+  },
+  {
+   "name": "Sales",
+   "description": "Salespeople at the customer's: what the customer owes, visits (module `mobile_sale`; quotations: service `sale`)."
   },
   {
    "name": "Dashboard",
@@ -748,7 +752,7 @@
       "name": "service",
       "in": "path",
       "required": true,
-      "description": "Record service. Modules can register more (`mobile.api._mobile_record_services`).\n- `timeoff`: Time off requests (hr.leave). Scopes: mine (request), to_approve (approve), team (team). Create: request.\n- `expense`: Expenses (hr.expense). Scope: mine (submit); Odoo 19+: to_approve (approve). Create: submit. Up to Odoo 18: extra button `mobile:submit` = create report + submit; Odoo 19+: Odoo's own Submit / Approve / Refuse.\n- `expense_report`: Expense reports (hr.expense.sheet), up to Odoo 18 (`access.expense.reports`). Scopes: mine (submit), to_approve (approve). No create.\n- `picking`: Transfers (stock.picking). Scopes: receipts, deliveries, internal (view): open transfers; the same with the suffix `_ready` (`deliveries_ready`...): only those ready to process. Buttons: validate, check availability, unreserve. No create.\n- `attendance`: Attendances (hr.attendance), read-only. Scopes: mine (history), team (manage = today's attendances).\n- `employees`: Employee directory (hr.employee.public), read-only. Scopes: all, department (view). Search: name, job, department, e-mail, phones.\n- `purchase`: Purchase orders (purchase.order) with `lines`. Scopes: mine (view), to_approve (approve: purchase managers, orders in \"To Approve\"). No create.\n- `crm`: Opportunities (crm.lead; module `mobile_crm`). Scopes: mine (view), followup (view: mine, nothing planned or the next step due), team (team: leaders and managers). List parameter `stage_id`: a stage id or `won` (default: open ones). Create: create. Odoo's own buttons (Won, Lost...).\n- `sale`: Quotations / sales orders (sale.order) with `lines`. Scopes: mine (view), to_approve (approve: sales managers, or team leaders for their teams; open quotations). No create.",
+      "description": "Record service. Modules can register more (`mobile.api._mobile_record_services`).\n- `timeoff`: Time off requests (hr.leave). Scopes: mine (request), to_approve (approve), team (team). Create: request.\n- `expense`: Expenses (hr.expense). Scope: mine (submit); Odoo 19+: to_approve (approve). Create: submit. Up to Odoo 18: extra button `mobile:submit` = create report + submit; Odoo 19+: Odoo's own Submit / Approve / Refuse.\n- `expense_report`: Expense reports (hr.expense.sheet), up to Odoo 18 (`access.expense.reports`). Scopes: mine (submit), to_approve (approve). No create.\n- `picking`: Transfers (stock.picking). Scopes: receipts, deliveries, internal (view): open transfers; the same with the suffix `_ready` (`deliveries_ready`...): only those ready to process. Buttons: validate, check availability, unreserve. No create.\n- `attendance`: Attendances (hr.attendance), read-only. Scopes: mine (history), team (manage = today's attendances).\n- `employees`: Employee directory (hr.employee.public), read-only. Scopes: all, department (view). Search: name, job, department, e-mail, phones.\n- `tasks`: The user's open tasks (project.task; module `mobile_project`, installed with Timesheets). Scope: mine (view). Records carry `timer_start` (UTC, false when the user's timer is not on it). Buttons: `mobile:timer_start`, `mobile:timer_stop` (logs the time spent as a timesheet line; capability `log`), `mobile:task_done`. One timer per user, kept on the server; starting another task logs the first. No create. Since API 1.26.\n- `workorders`: Work orders of the shop floor (mrp.workorder; module `mobile_mrp`, installed with Manufacturing). Scopes: todo (view: open work orders of confirmed orders), mine (view: those the user is timing now). Buttons: `mobile:workorder_start`, `mobile:workorder_pause`, `mobile:workorder_finish` (Odoo's button_start / button_pending / button_finish), as the state allows. No create. Since API 1.26.\n- `purchase`: Purchase orders (purchase.order) with `lines`. Scopes: mine (view), to_approve (approve: purchase managers, orders in \"To Approve\"). No create.\n- `crm`: Opportunities (crm.lead; module `mobile_crm`). Scopes: mine (view), followup (view: mine, nothing planned or the next step due), team (team: leaders and managers). List parameter `stage_id`: a stage id or `won` (default: open ones). Create: create. Odoo's own buttons (Won, Lost...).\n- `sale`: Quotations / sales orders (sale.order) with `lines`. Scopes: mine (view), to_approve (approve: sales managers, or team leaders for their teams; open quotations). No create.",
       "schema": {
        "type": "string",
        "enum": [
@@ -758,6 +762,8 @@
         "picking",
         "attendance",
         "employees",
+        "tasks",
+        "workorders",
         "purchase",
         "crm",
         "sale"
@@ -845,7 +851,7 @@
       "name": "service",
       "in": "path",
       "required": true,
-      "description": "Record service. Modules can register more (`mobile.api._mobile_record_services`).\n- `timeoff`: Time off requests (hr.leave). Scopes: mine (request), to_approve (approve), team (team). Create: request.\n- `expense`: Expenses (hr.expense). Scope: mine (submit); Odoo 19+: to_approve (approve). Create: submit. Up to Odoo 18: extra button `mobile:submit` = create report + submit; Odoo 19+: Odoo's own Submit / Approve / Refuse.\n- `expense_report`: Expense reports (hr.expense.sheet), up to Odoo 18 (`access.expense.reports`). Scopes: mine (submit), to_approve (approve). No create.\n- `picking`: Transfers (stock.picking). Scopes: receipts, deliveries, internal (view): open transfers; the same with the suffix `_ready` (`deliveries_ready`...): only those ready to process. Buttons: validate, check availability, unreserve. No create.\n- `attendance`: Attendances (hr.attendance), read-only. Scopes: mine (history), team (manage = today's attendances).\n- `employees`: Employee directory (hr.employee.public), read-only. Scopes: all, department (view). Search: name, job, department, e-mail, phones.\n- `purchase`: Purchase orders (purchase.order) with `lines`. Scopes: mine (view), to_approve (approve: purchase managers, orders in \"To Approve\"). No create.\n- `crm`: Opportunities (crm.lead; module `mobile_crm`). Scopes: mine (view), followup (view: mine, nothing planned or the next step due), team (team: leaders and managers). List parameter `stage_id`: a stage id or `won` (default: open ones). Create: create. Odoo's own buttons (Won, Lost...).\n- `sale`: Quotations / sales orders (sale.order) with `lines`. Scopes: mine (view), to_approve (approve: sales managers, or team leaders for their teams; open quotations). No create.",
+      "description": "Record service. Modules can register more (`mobile.api._mobile_record_services`).\n- `timeoff`: Time off requests (hr.leave). Scopes: mine (request), to_approve (approve), team (team). Create: request.\n- `expense`: Expenses (hr.expense). Scope: mine (submit); Odoo 19+: to_approve (approve). Create: submit. Up to Odoo 18: extra button `mobile:submit` = create report + submit; Odoo 19+: Odoo's own Submit / Approve / Refuse.\n- `expense_report`: Expense reports (hr.expense.sheet), up to Odoo 18 (`access.expense.reports`). Scopes: mine (submit), to_approve (approve). No create.\n- `picking`: Transfers (stock.picking). Scopes: receipts, deliveries, internal (view): open transfers; the same with the suffix `_ready` (`deliveries_ready`...): only those ready to process. Buttons: validate, check availability, unreserve. No create.\n- `attendance`: Attendances (hr.attendance), read-only. Scopes: mine (history), team (manage = today's attendances).\n- `employees`: Employee directory (hr.employee.public), read-only. Scopes: all, department (view). Search: name, job, department, e-mail, phones.\n- `tasks`: The user's open tasks (project.task; module `mobile_project`, installed with Timesheets). Scope: mine (view). Records carry `timer_start` (UTC, false when the user's timer is not on it). Buttons: `mobile:timer_start`, `mobile:timer_stop` (logs the time spent as a timesheet line; capability `log`), `mobile:task_done`. One timer per user, kept on the server; starting another task logs the first. No create. Since API 1.26.\n- `workorders`: Work orders of the shop floor (mrp.workorder; module `mobile_mrp`, installed with Manufacturing). Scopes: todo (view: open work orders of confirmed orders), mine (view: those the user is timing now). Buttons: `mobile:workorder_start`, `mobile:workorder_pause`, `mobile:workorder_finish` (Odoo's button_start / button_pending / button_finish), as the state allows. No create. Since API 1.26.\n- `purchase`: Purchase orders (purchase.order) with `lines`. Scopes: mine (view), to_approve (approve: purchase managers, orders in \"To Approve\"). No create.\n- `crm`: Opportunities (crm.lead; module `mobile_crm`). Scopes: mine (view), followup (view: mine, nothing planned or the next step due), team (team: leaders and managers). List parameter `stage_id`: a stage id or `won` (default: open ones). Create: create. Odoo's own buttons (Won, Lost...).\n- `sale`: Quotations / sales orders (sale.order) with `lines`. Scopes: mine (view), to_approve (approve: sales managers, or team leaders for their teams; open quotations). No create.",
       "schema": {
        "type": "string",
        "enum": [
@@ -855,6 +861,8 @@
         "picking",
         "attendance",
         "employees",
+        "tasks",
+        "workorders",
         "purchase",
         "crm",
         "sale"
@@ -946,7 +954,7 @@
       "name": "service",
       "in": "path",
       "required": true,
-      "description": "Record service. Modules can register more (`mobile.api._mobile_record_services`).\n- `timeoff`: Time off requests (hr.leave). Scopes: mine (request), to_approve (approve), team (team). Create: request.\n- `expense`: Expenses (hr.expense). Scope: mine (submit); Odoo 19+: to_approve (approve). Create: submit. Up to Odoo 18: extra button `mobile:submit` = create report + submit; Odoo 19+: Odoo's own Submit / Approve / Refuse.\n- `expense_report`: Expense reports (hr.expense.sheet), up to Odoo 18 (`access.expense.reports`). Scopes: mine (submit), to_approve (approve). No create.\n- `picking`: Transfers (stock.picking). Scopes: receipts, deliveries, internal (view): open transfers; the same with the suffix `_ready` (`deliveries_ready`...): only those ready to process. Buttons: validate, check availability, unreserve. No create.\n- `attendance`: Attendances (hr.attendance), read-only. Scopes: mine (history), team (manage = today's attendances).\n- `employees`: Employee directory (hr.employee.public), read-only. Scopes: all, department (view). Search: name, job, department, e-mail, phones.\n- `purchase`: Purchase orders (purchase.order) with `lines`. Scopes: mine (view), to_approve (approve: purchase managers, orders in \"To Approve\"). No create.\n- `crm`: Opportunities (crm.lead; module `mobile_crm`). Scopes: mine (view), followup (view: mine, nothing planned or the next step due), team (team: leaders and managers). List parameter `stage_id`: a stage id or `won` (default: open ones). Create: create. Odoo's own buttons (Won, Lost...).\n- `sale`: Quotations / sales orders (sale.order) with `lines`. Scopes: mine (view), to_approve (approve: sales managers, or team leaders for their teams; open quotations). No create.",
+      "description": "Record service. Modules can register more (`mobile.api._mobile_record_services`).\n- `timeoff`: Time off requests (hr.leave). Scopes: mine (request), to_approve (approve), team (team). Create: request.\n- `expense`: Expenses (hr.expense). Scope: mine (submit); Odoo 19+: to_approve (approve). Create: submit. Up to Odoo 18: extra button `mobile:submit` = create report + submit; Odoo 19+: Odoo's own Submit / Approve / Refuse.\n- `expense_report`: Expense reports (hr.expense.sheet), up to Odoo 18 (`access.expense.reports`). Scopes: mine (submit), to_approve (approve). No create.\n- `picking`: Transfers (stock.picking). Scopes: receipts, deliveries, internal (view): open transfers; the same with the suffix `_ready` (`deliveries_ready`...): only those ready to process. Buttons: validate, check availability, unreserve. No create.\n- `attendance`: Attendances (hr.attendance), read-only. Scopes: mine (history), team (manage = today's attendances).\n- `employees`: Employee directory (hr.employee.public), read-only. Scopes: all, department (view). Search: name, job, department, e-mail, phones.\n- `tasks`: The user's open tasks (project.task; module `mobile_project`, installed with Timesheets). Scope: mine (view). Records carry `timer_start` (UTC, false when the user's timer is not on it). Buttons: `mobile:timer_start`, `mobile:timer_stop` (logs the time spent as a timesheet line; capability `log`), `mobile:task_done`. One timer per user, kept on the server; starting another task logs the first. No create. Since API 1.26.\n- `workorders`: Work orders of the shop floor (mrp.workorder; module `mobile_mrp`, installed with Manufacturing). Scopes: todo (view: open work orders of confirmed orders), mine (view: those the user is timing now). Buttons: `mobile:workorder_start`, `mobile:workorder_pause`, `mobile:workorder_finish` (Odoo's button_start / button_pending / button_finish), as the state allows. No create. Since API 1.26.\n- `purchase`: Purchase orders (purchase.order) with `lines`. Scopes: mine (view), to_approve (approve: purchase managers, orders in \"To Approve\"). No create.\n- `crm`: Opportunities (crm.lead; module `mobile_crm`). Scopes: mine (view), followup (view: mine, nothing planned or the next step due), team (team: leaders and managers). List parameter `stage_id`: a stage id or `won` (default: open ones). Create: create. Odoo's own buttons (Won, Lost...).\n- `sale`: Quotations / sales orders (sale.order) with `lines`. Scopes: mine (view), to_approve (approve: sales managers, or team leaders for their teams; open quotations). No create.",
       "schema": {
        "type": "string",
        "enum": [
@@ -956,6 +964,8 @@
         "picking",
         "attendance",
         "employees",
+        "tasks",
+        "workorders",
         "purchase",
         "crm",
         "sale"
@@ -1057,7 +1067,7 @@
       "name": "service",
       "in": "path",
       "required": true,
-      "description": "Record service. Modules can register more (`mobile.api._mobile_record_services`).\n- `timeoff`: Time off requests (hr.leave). Scopes: mine (request), to_approve (approve), team (team). Create: request.\n- `expense`: Expenses (hr.expense). Scope: mine (submit); Odoo 19+: to_approve (approve). Create: submit. Up to Odoo 18: extra button `mobile:submit` = create report + submit; Odoo 19+: Odoo's own Submit / Approve / Refuse.\n- `expense_report`: Expense reports (hr.expense.sheet), up to Odoo 18 (`access.expense.reports`). Scopes: mine (submit), to_approve (approve). No create.\n- `picking`: Transfers (stock.picking). Scopes: receipts, deliveries, internal (view): open transfers; the same with the suffix `_ready` (`deliveries_ready`...): only those ready to process. Buttons: validate, check availability, unreserve. No create.\n- `attendance`: Attendances (hr.attendance), read-only. Scopes: mine (history), team (manage = today's attendances).\n- `employees`: Employee directory (hr.employee.public), read-only. Scopes: all, department (view). Search: name, job, department, e-mail, phones.\n- `purchase`: Purchase orders (purchase.order) with `lines`. Scopes: mine (view), to_approve (approve: purchase managers, orders in \"To Approve\"). No create.\n- `crm`: Opportunities (crm.lead; module `mobile_crm`). Scopes: mine (view), followup (view: mine, nothing planned or the next step due), team (team: leaders and managers). List parameter `stage_id`: a stage id or `won` (default: open ones). Create: create. Odoo's own buttons (Won, Lost...).\n- `sale`: Quotations / sales orders (sale.order) with `lines`. Scopes: mine (view), to_approve (approve: sales managers, or team leaders for their teams; open quotations). No create.",
+      "description": "Record service. Modules can register more (`mobile.api._mobile_record_services`).\n- `timeoff`: Time off requests (hr.leave). Scopes: mine (request), to_approve (approve), team (team). Create: request.\n- `expense`: Expenses (hr.expense). Scope: mine (submit); Odoo 19+: to_approve (approve). Create: submit. Up to Odoo 18: extra button `mobile:submit` = create report + submit; Odoo 19+: Odoo's own Submit / Approve / Refuse.\n- `expense_report`: Expense reports (hr.expense.sheet), up to Odoo 18 (`access.expense.reports`). Scopes: mine (submit), to_approve (approve). No create.\n- `picking`: Transfers (stock.picking). Scopes: receipts, deliveries, internal (view): open transfers; the same with the suffix `_ready` (`deliveries_ready`...): only those ready to process. Buttons: validate, check availability, unreserve. No create.\n- `attendance`: Attendances (hr.attendance), read-only. Scopes: mine (history), team (manage = today's attendances).\n- `employees`: Employee directory (hr.employee.public), read-only. Scopes: all, department (view). Search: name, job, department, e-mail, phones.\n- `tasks`: The user's open tasks (project.task; module `mobile_project`, installed with Timesheets). Scope: mine (view). Records carry `timer_start` (UTC, false when the user's timer is not on it). Buttons: `mobile:timer_start`, `mobile:timer_stop` (logs the time spent as a timesheet line; capability `log`), `mobile:task_done`. One timer per user, kept on the server; starting another task logs the first. No create. Since API 1.26.\n- `workorders`: Work orders of the shop floor (mrp.workorder; module `mobile_mrp`, installed with Manufacturing). Scopes: todo (view: open work orders of confirmed orders), mine (view: those the user is timing now). Buttons: `mobile:workorder_start`, `mobile:workorder_pause`, `mobile:workorder_finish` (Odoo's button_start / button_pending / button_finish), as the state allows. No create. Since API 1.26.\n- `purchase`: Purchase orders (purchase.order) with `lines`. Scopes: mine (view), to_approve (approve: purchase managers, orders in \"To Approve\"). No create.\n- `crm`: Opportunities (crm.lead; module `mobile_crm`). Scopes: mine (view), followup (view: mine, nothing planned or the next step due), team (team: leaders and managers). List parameter `stage_id`: a stage id or `won` (default: open ones). Create: create. Odoo's own buttons (Won, Lost...).\n- `sale`: Quotations / sales orders (sale.order) with `lines`. Scopes: mine (view), to_approve (approve: sales managers, or team leaders for their teams; open quotations). No create.",
       "schema": {
        "type": "string",
        "enum": [
@@ -1067,6 +1077,8 @@
         "picking",
         "attendance",
         "employees",
+        "tasks",
+        "workorders",
         "purchase",
         "crm",
         "sale"
@@ -1171,7 +1183,7 @@
       "name": "service",
       "in": "path",
       "required": true,
-      "description": "Record service. Modules can register more (`mobile.api._mobile_record_services`).\n- `timeoff`: Time off requests (hr.leave). Scopes: mine (request), to_approve (approve), team (team). Create: request.\n- `expense`: Expenses (hr.expense). Scope: mine (submit); Odoo 19+: to_approve (approve). Create: submit. Up to Odoo 18: extra button `mobile:submit` = create report + submit; Odoo 19+: Odoo's own Submit / Approve / Refuse.\n- `expense_report`: Expense reports (hr.expense.sheet), up to Odoo 18 (`access.expense.reports`). Scopes: mine (submit), to_approve (approve). No create.\n- `picking`: Transfers (stock.picking). Scopes: receipts, deliveries, internal (view): open transfers; the same with the suffix `_ready` (`deliveries_ready`...): only those ready to process. Buttons: validate, check availability, unreserve. No create.\n- `attendance`: Attendances (hr.attendance), read-only. Scopes: mine (history), team (manage = today's attendances).\n- `employees`: Employee directory (hr.employee.public), read-only. Scopes: all, department (view). Search: name, job, department, e-mail, phones.\n- `purchase`: Purchase orders (purchase.order) with `lines`. Scopes: mine (view), to_approve (approve: purchase managers, orders in \"To Approve\"). No create.\n- `crm`: Opportunities (crm.lead; module `mobile_crm`). Scopes: mine (view), followup (view: mine, nothing planned or the next step due), team (team: leaders and managers). List parameter `stage_id`: a stage id or `won` (default: open ones). Create: create. Odoo's own buttons (Won, Lost...).\n- `sale`: Quotations / sales orders (sale.order) with `lines`. Scopes: mine (view), to_approve (approve: sales managers, or team leaders for their teams; open quotations). No create.",
+      "description": "Record service. Modules can register more (`mobile.api._mobile_record_services`).\n- `timeoff`: Time off requests (hr.leave). Scopes: mine (request), to_approve (approve), team (team). Create: request.\n- `expense`: Expenses (hr.expense). Scope: mine (submit); Odoo 19+: to_approve (approve). Create: submit. Up to Odoo 18: extra button `mobile:submit` = create report + submit; Odoo 19+: Odoo's own Submit / Approve / Refuse.\n- `expense_report`: Expense reports (hr.expense.sheet), up to Odoo 18 (`access.expense.reports`). Scopes: mine (submit), to_approve (approve). No create.\n- `picking`: Transfers (stock.picking). Scopes: receipts, deliveries, internal (view): open transfers; the same with the suffix `_ready` (`deliveries_ready`...): only those ready to process. Buttons: validate, check availability, unreserve. No create.\n- `attendance`: Attendances (hr.attendance), read-only. Scopes: mine (history), team (manage = today's attendances).\n- `employees`: Employee directory (hr.employee.public), read-only. Scopes: all, department (view). Search: name, job, department, e-mail, phones.\n- `tasks`: The user's open tasks (project.task; module `mobile_project`, installed with Timesheets). Scope: mine (view). Records carry `timer_start` (UTC, false when the user's timer is not on it). Buttons: `mobile:timer_start`, `mobile:timer_stop` (logs the time spent as a timesheet line; capability `log`), `mobile:task_done`. One timer per user, kept on the server; starting another task logs the first. No create. Since API 1.26.\n- `workorders`: Work orders of the shop floor (mrp.workorder; module `mobile_mrp`, installed with Manufacturing). Scopes: todo (view: open work orders of confirmed orders), mine (view: those the user is timing now). Buttons: `mobile:workorder_start`, `mobile:workorder_pause`, `mobile:workorder_finish` (Odoo's button_start / button_pending / button_finish), as the state allows. No create. Since API 1.26.\n- `purchase`: Purchase orders (purchase.order) with `lines`. Scopes: mine (view), to_approve (approve: purchase managers, orders in \"To Approve\"). No create.\n- `crm`: Opportunities (crm.lead; module `mobile_crm`). Scopes: mine (view), followup (view: mine, nothing planned or the next step due), team (team: leaders and managers). List parameter `stage_id`: a stage id or `won` (default: open ones). Create: create. Odoo's own buttons (Won, Lost...).\n- `sale`: Quotations / sales orders (sale.order) with `lines`. Scopes: mine (view), to_approve (approve: sales managers, or team leaders for their teams; open quotations). No create.",
       "schema": {
        "type": "string",
        "enum": [
@@ -1181,6 +1193,143 @@
         "picking",
         "attendance",
         "employees",
+        "tasks",
+        "workorders",
+        "purchase",
+        "crm",
+        "sale"
+       ]
+      }
+     },
+     {
+      "$ref": "#/components/parameters/Lang"
+     },
+     {
+      "$ref": "#/components/parameters/Companies"
+     }
+    ]
+   }
+  },
+  "/records/{service}/bulk_approve": {
+   "post": {
+    "tags": [
+     "Records"
+    ],
+    "summary": "Approve several records of the \"to approve\" list",
+    "operationId": "records_bulk_approve",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "ok",
+          "data"
+         ],
+         "properties": {
+          "ok": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "done": {
+             "type": "array",
+             "items": {
+              "type": "integer"
+             },
+             "description": "Records whose approval button ran."
+            },
+            "failed": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "id": {
+                "type": "integer"
+               },
+               "error": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "id",
+               "error"
+              ],
+              "additionalProperties": false
+             },
+             "description": "Records left as they were: not waiting for the user, no rights, a step that asks for more input (open the record), or gone."
+            }
+           },
+           "required": [
+            "done",
+            "failed"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/E400"
+     },
+     "401": {
+      "$ref": "#/components/responses/E401"
+     },
+     "403": {
+      "$ref": "#/components/responses/E403"
+     },
+     "500": {
+      "$ref": "#/components/responses/E500"
+     }
+    },
+    "description": "Since 1.22. Each record is approved on its own with the approval button its form shows (the same one `/records/{service}/action` runs); a refusal does not stop the others. Only services whose `to_approve` scope has an approval button: time off, expense reports (expenses on Odoo 19+), purchase orders; `400` for the others.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "minItems": 1,
+          "maxItems": 50
+         }
+        },
+        "required": [
+         "ids"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "service",
+      "in": "path",
+      "required": true,
+      "description": "Record service. Modules can register more (`mobile.api._mobile_record_services`).\n- `timeoff`: Time off requests (hr.leave). Scopes: mine (request), to_approve (approve), team (team). Create: request.\n- `expense`: Expenses (hr.expense). Scope: mine (submit); Odoo 19+: to_approve (approve). Create: submit. Up to Odoo 18: extra button `mobile:submit` = create report + submit; Odoo 19+: Odoo's own Submit / Approve / Refuse.\n- `expense_report`: Expense reports (hr.expense.sheet), up to Odoo 18 (`access.expense.reports`). Scopes: mine (submit), to_approve (approve). No create.\n- `picking`: Transfers (stock.picking). Scopes: receipts, deliveries, internal (view): open transfers; the same with the suffix `_ready` (`deliveries_ready`...): only those ready to process. Buttons: validate, check availability, unreserve. No create.\n- `attendance`: Attendances (hr.attendance), read-only. Scopes: mine (history), team (manage = today's attendances).\n- `employees`: Employee directory (hr.employee.public), read-only. Scopes: all, department (view). Search: name, job, department, e-mail, phones.\n- `tasks`: The user's open tasks (project.task; module `mobile_project`, installed with Timesheets). Scope: mine (view). Records carry `timer_start` (UTC, false when the user's timer is not on it). Buttons: `mobile:timer_start`, `mobile:timer_stop` (logs the time spent as a timesheet line; capability `log`), `mobile:task_done`. One timer per user, kept on the server; starting another task logs the first. No create. Since API 1.26.\n- `workorders`: Work orders of the shop floor (mrp.workorder; module `mobile_mrp`, installed with Manufacturing). Scopes: todo (view: open work orders of confirmed orders), mine (view: those the user is timing now). Buttons: `mobile:workorder_start`, `mobile:workorder_pause`, `mobile:workorder_finish` (Odoo's button_start / button_pending / button_finish), as the state allows. No create. Since API 1.26.\n- `purchase`: Purchase orders (purchase.order) with `lines`. Scopes: mine (view), to_approve (approve: purchase managers, orders in \"To Approve\"). No create.\n- `crm`: Opportunities (crm.lead; module `mobile_crm`). Scopes: mine (view), followup (view: mine, nothing planned or the next step due), team (team: leaders and managers). List parameter `stage_id`: a stage id or `won` (default: open ones). Create: create. Odoo's own buttons (Won, Lost...).\n- `sale`: Quotations / sales orders (sale.order) with `lines`. Scopes: mine (view), to_approve (approve: sales managers, or team leaders for their teams; open quotations). No create.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "timeoff",
+        "expense",
+        "expense_report",
+        "picking",
+        "attendance",
+        "employees",
+        "tasks",
+        "workorders",
         "purchase",
         "crm",
         "sale"
@@ -1277,7 +1426,7 @@
       "name": "service",
       "in": "path",
       "required": true,
-      "description": "Record service. Modules can register more (`mobile.api._mobile_record_services`).\n- `timeoff`: Time off requests (hr.leave). Scopes: mine (request), to_approve (approve), team (team). Create: request.\n- `expense`: Expenses (hr.expense). Scope: mine (submit); Odoo 19+: to_approve (approve). Create: submit. Up to Odoo 18: extra button `mobile:submit` = create report + submit; Odoo 19+: Odoo's own Submit / Approve / Refuse.\n- `expense_report`: Expense reports (hr.expense.sheet), up to Odoo 18 (`access.expense.reports`). Scopes: mine (submit), to_approve (approve). No create.\n- `picking`: Transfers (stock.picking). Scopes: receipts, deliveries, internal (view): open transfers; the same with the suffix `_ready` (`deliveries_ready`...): only those ready to process. Buttons: validate, check availability, unreserve. No create.\n- `attendance`: Attendances (hr.attendance), read-only. Scopes: mine (history), team (manage = today's attendances).\n- `employees`: Employee directory (hr.employee.public), read-only. Scopes: all, department (view). Search: name, job, department, e-mail, phones.\n- `purchase`: Purchase orders (purchase.order) with `lines`. Scopes: mine (view), to_approve (approve: purchase managers, orders in \"To Approve\"). No create.\n- `crm`: Opportunities (crm.lead; module `mobile_crm`). Scopes: mine (view), followup (view: mine, nothing planned or the next step due), team (team: leaders and managers). List parameter `stage_id`: a stage id or `won` (default: open ones). Create: create. Odoo's own buttons (Won, Lost...).\n- `sale`: Quotations / sales orders (sale.order) with `lines`. Scopes: mine (view), to_approve (approve: sales managers, or team leaders for their teams; open quotations). No create.",
+      "description": "Record service. Modules can register more (`mobile.api._mobile_record_services`).\n- `timeoff`: Time off requests (hr.leave). Scopes: mine (request), to_approve (approve), team (team). Create: request.\n- `expense`: Expenses (hr.expense). Scope: mine (submit); Odoo 19+: to_approve (approve). Create: submit. Up to Odoo 18: extra button `mobile:submit` = create report + submit; Odoo 19+: Odoo's own Submit / Approve / Refuse.\n- `expense_report`: Expense reports (hr.expense.sheet), up to Odoo 18 (`access.expense.reports`). Scopes: mine (submit), to_approve (approve). No create.\n- `picking`: Transfers (stock.picking). Scopes: receipts, deliveries, internal (view): open transfers; the same with the suffix `_ready` (`deliveries_ready`...): only those ready to process. Buttons: validate, check availability, unreserve. No create.\n- `attendance`: Attendances (hr.attendance), read-only. Scopes: mine (history), team (manage = today's attendances).\n- `employees`: Employee directory (hr.employee.public), read-only. Scopes: all, department (view). Search: name, job, department, e-mail, phones.\n- `tasks`: The user's open tasks (project.task; module `mobile_project`, installed with Timesheets). Scope: mine (view). Records carry `timer_start` (UTC, false when the user's timer is not on it). Buttons: `mobile:timer_start`, `mobile:timer_stop` (logs the time spent as a timesheet line; capability `log`), `mobile:task_done`. One timer per user, kept on the server; starting another task logs the first. No create. Since API 1.26.\n- `workorders`: Work orders of the shop floor (mrp.workorder; module `mobile_mrp`, installed with Manufacturing). Scopes: todo (view: open work orders of confirmed orders), mine (view: those the user is timing now). Buttons: `mobile:workorder_start`, `mobile:workorder_pause`, `mobile:workorder_finish` (Odoo's button_start / button_pending / button_finish), as the state allows. No create. Since API 1.26.\n- `purchase`: Purchase orders (purchase.order) with `lines`. Scopes: mine (view), to_approve (approve: purchase managers, orders in \"To Approve\"). No create.\n- `crm`: Opportunities (crm.lead; module `mobile_crm`). Scopes: mine (view), followup (view: mine, nothing planned or the next step due), team (team: leaders and managers). List parameter `stage_id`: a stage id or `won` (default: open ones). Create: create. Odoo's own buttons (Won, Lost...).\n- `sale`: Quotations / sales orders (sale.order) with `lines`. Scopes: mine (view), to_approve (approve: sales managers, or team leaders for their teams; open quotations). No create.",
       "schema": {
        "type": "string",
        "enum": [
@@ -1287,6 +1436,8 @@
         "picking",
         "attendance",
         "employees",
+        "tasks",
+        "workorders",
         "purchase",
         "crm",
         "sale"
@@ -1384,7 +1535,7 @@
       "name": "service",
       "in": "path",
       "required": true,
-      "description": "Record service. Modules can register more (`mobile.api._mobile_record_services`).\n- `timeoff`: Time off requests (hr.leave). Scopes: mine (request), to_approve (approve), team (team). Create: request.\n- `expense`: Expenses (hr.expense). Scope: mine (submit); Odoo 19+: to_approve (approve). Create: submit. Up to Odoo 18: extra button `mobile:submit` = create report + submit; Odoo 19+: Odoo's own Submit / Approve / Refuse.\n- `expense_report`: Expense reports (hr.expense.sheet), up to Odoo 18 (`access.expense.reports`). Scopes: mine (submit), to_approve (approve). No create.\n- `picking`: Transfers (stock.picking). Scopes: receipts, deliveries, internal (view): open transfers; the same with the suffix `_ready` (`deliveries_ready`...): only those ready to process. Buttons: validate, check availability, unreserve. No create.\n- `attendance`: Attendances (hr.attendance), read-only. Scopes: mine (history), team (manage = today's attendances).\n- `employees`: Employee directory (hr.employee.public), read-only. Scopes: all, department (view). Search: name, job, department, e-mail, phones.\n- `purchase`: Purchase orders (purchase.order) with `lines`. Scopes: mine (view), to_approve (approve: purchase managers, orders in \"To Approve\"). No create.\n- `crm`: Opportunities (crm.lead; module `mobile_crm`). Scopes: mine (view), followup (view: mine, nothing planned or the next step due), team (team: leaders and managers). List parameter `stage_id`: a stage id or `won` (default: open ones). Create: create. Odoo's own buttons (Won, Lost...).\n- `sale`: Quotations / sales orders (sale.order) with `lines`. Scopes: mine (view), to_approve (approve: sales managers, or team leaders for their teams; open quotations). No create.",
+      "description": "Record service. Modules can register more (`mobile.api._mobile_record_services`).\n- `timeoff`: Time off requests (hr.leave). Scopes: mine (request), to_approve (approve), team (team). Create: request.\n- `expense`: Expenses (hr.expense). Scope: mine (submit); Odoo 19+: to_approve (approve). Create: submit. Up to Odoo 18: extra button `mobile:submit` = create report + submit; Odoo 19+: Odoo's own Submit / Approve / Refuse.\n- `expense_report`: Expense reports (hr.expense.sheet), up to Odoo 18 (`access.expense.reports`). Scopes: mine (submit), to_approve (approve). No create.\n- `picking`: Transfers (stock.picking). Scopes: receipts, deliveries, internal (view): open transfers; the same with the suffix `_ready` (`deliveries_ready`...): only those ready to process. Buttons: validate, check availability, unreserve. No create.\n- `attendance`: Attendances (hr.attendance), read-only. Scopes: mine (history), team (manage = today's attendances).\n- `employees`: Employee directory (hr.employee.public), read-only. Scopes: all, department (view). Search: name, job, department, e-mail, phones.\n- `tasks`: The user's open tasks (project.task; module `mobile_project`, installed with Timesheets). Scope: mine (view). Records carry `timer_start` (UTC, false when the user's timer is not on it). Buttons: `mobile:timer_start`, `mobile:timer_stop` (logs the time spent as a timesheet line; capability `log`), `mobile:task_done`. One timer per user, kept on the server; starting another task logs the first. No create. Since API 1.26.\n- `workorders`: Work orders of the shop floor (mrp.workorder; module `mobile_mrp`, installed with Manufacturing). Scopes: todo (view: open work orders of confirmed orders), mine (view: those the user is timing now). Buttons: `mobile:workorder_start`, `mobile:workorder_pause`, `mobile:workorder_finish` (Odoo's button_start / button_pending / button_finish), as the state allows. No create. Since API 1.26.\n- `purchase`: Purchase orders (purchase.order) with `lines`. Scopes: mine (view), to_approve (approve: purchase managers, orders in \"To Approve\"). No create.\n- `crm`: Opportunities (crm.lead; module `mobile_crm`). Scopes: mine (view), followup (view: mine, nothing planned or the next step due), team (team: leaders and managers). List parameter `stage_id`: a stage id or `won` (default: open ones). Create: create. Odoo's own buttons (Won, Lost...).\n- `sale`: Quotations / sales orders (sale.order) with `lines`. Scopes: mine (view), to_approve (approve: sales managers, or team leaders for their teams; open quotations). No create.",
       "schema": {
        "type": "string",
        "enum": [
@@ -1394,6 +1545,8 @@
         "picking",
         "attendance",
         "employees",
+        "tasks",
+        "workorders",
         "purchase",
         "crm",
         "sale"
@@ -1820,6 +1973,10 @@
          },
          "full": {
           "type": "boolean"
+         },
+         "menu_id": {
+          "type": "integer",
+          "description": "API 1.26: the Odoo menu the record is opened or created from: its form view and context apply (\"My Timesheets\": the timesheet form). Ignored for a menu of another model; a menu the user may not open is refused."
          }
         },
         "required": [
@@ -2019,6 +2176,423 @@
     ]
    }
   },
+  "/form/share": {
+   "post": {
+    "tags": [
+     "Generic records"
+    ],
+    "summary": "Link to send a document to the customer",
+    "operationId": "form_share",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "ok",
+          "data"
+         ],
+         "properties": {
+          "ok": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "url": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "url",
+            "title"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/E400"
+     },
+     "401": {
+      "$ref": "#/components/responses/E401"
+     },
+     "403": {
+      "$ref": "#/components/responses/E403"
+     },
+     "404": {
+      "$ref": "#/components/responses/E404"
+     },
+     "500": {
+      "$ref": "#/components/responses/E500"
+     }
+    },
+    "description": "The page of Odoo's customer portal of the record (quotation, order, invoice, purchase order...), with its access token, as Odoo's own \"Share\": the app hands it to the phone's share sheet. A draft quotation becomes \"Quotation Sent\" (module mobile_sale). A record without a portal page: 400. Since API 1.26.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "model": {
+          "type": "string"
+         },
+         "id": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "model",
+         "id"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Lang"
+     },
+     {
+      "$ref": "#/components/parameters/Companies"
+     }
+    ]
+   }
+  },
+  "/form/thread": {
+   "post": {
+    "tags": [
+     "Generic records"
+    ],
+    "summary": "Conversation of any record",
+    "operationId": "form_thread",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "ok",
+          "data"
+         ],
+         "properties": {
+          "ok": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/Thread"
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/E400"
+     },
+     "401": {
+      "$ref": "#/components/responses/E401"
+     },
+     "403": {
+      "$ref": "#/components/responses/E403"
+     },
+     "404": {
+      "$ref": "#/components/responses/E404"
+     },
+     "500": {
+      "$ref": "#/components/responses/E500"
+     }
+    },
+    "description": "The record's chatter, newest first, 30 at a time (`before_id` for older ones): notes, messages and changes, with the rights of the web (an internal note stays hidden from a portal user). Since API 1.25.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "model": {
+          "type": "string"
+         },
+         "id": {
+          "type": "integer"
+         },
+         "before_id": {
+          "type": "integer"
+         },
+         "limit": {
+          "type": "integer",
+          "maximum": 100
+         }
+        },
+        "required": [
+         "model",
+         "id"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Lang"
+     },
+     {
+      "$ref": "#/components/parameters/Companies"
+     }
+    ]
+   }
+  },
+  "/form/thread/post": {
+   "post": {
+    "tags": [
+     "Generic records"
+    ],
+    "summary": "Write in the conversation of a record",
+    "operationId": "form_thread_post",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "ok",
+          "data"
+         ],
+         "properties": {
+          "ok": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/ThreadMessage"
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/E400"
+     },
+     "401": {
+      "$ref": "#/components/responses/E401"
+     },
+     "403": {
+      "$ref": "#/components/responses/E403"
+     },
+     "404": {
+      "$ref": "#/components/responses/E404"
+     },
+     "500": {
+      "$ref": "#/components/responses/E500"
+     }
+    },
+    "description": "Odoo's `message_post`, like the web composer: `note` is \"Log note\" (internal), `message` is \"Send message\" (followers notified, customers by email). Mentioned colleagues are notified in their Inbox (and by push). Text or files needed. Idempotent with `client_id`. Since API 1.25.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "model": {
+          "type": "string"
+         },
+         "id": {
+          "type": "integer"
+         },
+         "body": {
+          "type": "string",
+          "maxLength": 5000
+         },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "note",
+           "message"
+          ],
+          "default": "note"
+         },
+         "partner_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "description": "Mentioned colleagues (from `/form/thread/mentions`, 8 at most); write `@Name` in `body` where they are mentioned."
+         },
+         "files": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "name": {
+             "type": "string"
+            },
+            "mimetype": {
+             "type": "string"
+            },
+            "datas": {
+             "type": "string",
+             "format": "byte"
+            }
+           },
+           "required": [
+            "datas"
+           ],
+           "additionalProperties": false
+          },
+          "description": "Up to 5 files of 10 MB."
+         },
+         "client_id": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "model",
+         "id"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Lang"
+     },
+     {
+      "$ref": "#/components/parameters/Companies"
+     }
+    ]
+   }
+  },
+  "/form/thread/mentions": {
+   "post": {
+    "tags": [
+     "Generic records"
+    ],
+    "summary": "Colleagues to mention",
+    "operationId": "form_thread_mentions",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "ok",
+          "data"
+         ],
+         "properties": {
+          "ok": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "records": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "partner_id": {
+                "type": "integer"
+               },
+               "name": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "partner_id",
+               "name"
+              ],
+              "additionalProperties": false
+             }
+            }
+           },
+           "required": [
+            "records"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/E400"
+     },
+     "401": {
+      "$ref": "#/components/responses/E401"
+     },
+     "403": {
+      "$ref": "#/components/responses/E403"
+     },
+     "404": {
+      "$ref": "#/components/responses/E404"
+     },
+     "500": {
+      "$ref": "#/components/responses/E500"
+     }
+    },
+    "description": "Internal users matching `search` (8 at most), never customers. Since API 1.25.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "model": {
+          "type": "string"
+         },
+         "id": {
+          "type": "integer"
+         },
+         "search": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "model",
+         "id"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Lang"
+     },
+     {
+      "$ref": "#/components/parameters/Companies"
+     }
+    ]
+   }
+  },
   "/form/note": {
    "post": {
     "tags": [
@@ -2117,6 +2691,1075 @@
         "required": [
          "model",
          "id"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Lang"
+     },
+     {
+      "$ref": "#/components/parameters/Companies"
+     }
+    ]
+   }
+  },
+  "/sale/customer": {
+   "post": {
+    "tags": [
+     "Sales"
+    ],
+    "summary": "A customer at their door",
+    "operationId": "sale_customer",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "ok",
+          "data"
+         ],
+         "properties": {
+          "ok": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer"
+            },
+            "name": {
+             "type": "string"
+            },
+            "phone": {
+             "oneOf": [
+              {
+               "type": "string"
+              },
+              {
+               "const": false
+              }
+             ]
+            },
+            "address": {
+             "oneOf": [
+              {
+               "type": "string"
+              },
+              {
+               "const": false
+              }
+             ]
+            },
+            "receivable": {
+             "oneOf": [
+              {
+               "type": "object",
+               "properties": {
+                "due": {
+                 "type": "number"
+                },
+                "overdue": {
+                 "type": "number"
+                },
+                "overdue_count": {
+                 "type": "integer"
+                },
+                "oldest_due": {
+                 "oneOf": [
+                  {
+                   "type": "string"
+                  },
+                  {
+                   "const": false
+                  }
+                 ]
+                },
+                "limit": {
+                 "type": "number"
+                },
+                "currency": {
+                 "type": "object",
+                 "properties": {
+                  "symbol": {
+                   "type": "string"
+                  },
+                  "position": {
+                   "type": "string"
+                  }
+                 },
+                 "required": [
+                  "symbol",
+                  "position"
+                 ],
+                 "additionalProperties": false
+                }
+               },
+               "required": [
+                "due",
+                "overdue",
+                "overdue_count",
+                "oldest_due",
+                "limit",
+                "currency"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "const": false
+              }
+             ]
+            },
+            "orders": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "id": {
+                "type": "integer"
+               },
+               "name": {
+                "type": "string"
+               },
+               "state": {
+                "type": "string"
+               },
+               "date": {
+                "type": "string"
+               },
+               "amount": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "id",
+               "name",
+               "state",
+               "date",
+               "amount"
+              ],
+              "additionalProperties": false
+             }
+            },
+            "last_visit": {
+             "oneOf": [
+              {
+               "type": "object",
+               "properties": {
+                "date": {
+                 "type": "string"
+                },
+                "by": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "date",
+                "by"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "const": false
+              }
+             ]
+            },
+            "state_selection": {
+             "type": "array",
+             "items": {
+              "type": "array",
+              "items": {
+               "type": "string"
+              }
+             },
+             "description": "Names of the order states."
+            }
+           },
+           "required": [
+            "id",
+            "name",
+            "receivable",
+            "orders",
+            "last_visit",
+            "state_selection"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/E400"
+     },
+     "401": {
+      "$ref": "#/components/responses/E401"
+     },
+     "403": {
+      "$ref": "#/components/responses/E403"
+     },
+     "404": {
+      "$ref": "#/components/responses/E404"
+     },
+     "500": {
+      "$ref": "#/components/responses/E500"
+     }
+    },
+    "description": "What the customer owes (open invoices, company currency; `receivable` false when the user may not read invoices), what is overdue, the credit limit (0: none), the last orders and the last visit. Requires `sale` (view). Since API 1.26 (module mobile_sale).",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "id"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Lang"
+     },
+     {
+      "$ref": "#/components/parameters/Companies"
+     }
+    ]
+   }
+  },
+  "/sale/visit": {
+   "post": {
+    "tags": [
+     "Sales"
+    ],
+    "summary": "Check in a visit at the customer",
+    "operationId": "sale_visit",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "ok",
+          "data"
+         ],
+         "properties": {
+          "ok": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "last_visit": {
+             "oneOf": [
+              {
+               "type": "object",
+               "properties": {
+                "date": {
+                 "type": "string"
+                },
+                "by": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "date",
+                "by"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "const": false
+              }
+             ]
+            }
+           },
+           "required": [
+            "last_visit"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/E400"
+     },
+     "401": {
+      "$ref": "#/components/responses/E401"
+     },
+     "403": {
+      "$ref": "#/components/responses/E403"
+     },
+     "404": {
+      "$ref": "#/components/responses/E404"
+     },
+     "500": {
+      "$ref": "#/components/responses/E500"
+     }
+    },
+    "description": "An internal note of the kind \"Customer visit\" on the customer, with the place as a map link and the note. Idempotent with `client_id`. Requires `sale` (view). Since API 1.26.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "integer"
+         },
+         "latitude": {
+          "type": "number"
+         },
+         "longitude": {
+          "type": "number"
+         },
+         "note": {
+          "type": "string"
+         },
+         "client_id": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Lang"
+     },
+     {
+      "$ref": "#/components/parameters/Companies"
+     }
+    ]
+   }
+  },
+  "/form/report/photos": {
+   "post": {
+    "tags": [
+     "Generic records"
+    ],
+    "summary": "Photos before or after the work",
+    "operationId": "form_report_photos",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "ok",
+          "data"
+         ],
+         "properties": {
+          "ok": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/FieldReport"
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/E400"
+     },
+     "401": {
+      "$ref": "#/components/responses/E401"
+     },
+     "403": {
+      "$ref": "#/components/responses/E403"
+     },
+     "404": {
+      "$ref": "#/components/responses/E404"
+     },
+     "500": {
+      "$ref": "#/components/responses/E500"
+     }
+    },
+    "description": "An internal note with the photos on a task, maintenance request, repair or ticket. Needs the right to post in its conversation. Idempotent with `client_id`. Since API 1.27.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "model": {
+          "type": "string"
+         },
+         "id": {
+          "type": "integer"
+         },
+         "stage": {
+          "type": "string",
+          "enum": [
+           "before",
+           "after"
+          ]
+         },
+         "files": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "name": {
+             "type": "string"
+            },
+            "mimetype": {
+             "type": "string"
+            },
+            "datas": {
+             "type": "string",
+             "format": "byte"
+            }
+           },
+           "required": [
+            "datas"
+           ],
+           "additionalProperties": false
+          },
+          "description": "Up to 5 files of 10 MB."
+         },
+         "client_id": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "model",
+         "id",
+         "stage",
+         "files"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Lang"
+     },
+     {
+      "$ref": "#/components/parameters/Companies"
+     }
+    ]
+   }
+  },
+  "/form/report/sign": {
+   "post": {
+    "tags": [
+     "Generic records"
+    ],
+    "summary": "The customer signs to confirm the work",
+    "operationId": "form_report_sign",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "ok",
+          "data"
+         ],
+         "properties": {
+          "ok": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/FieldReport"
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/E400"
+     },
+     "401": {
+      "$ref": "#/components/responses/E401"
+     },
+     "403": {
+      "$ref": "#/components/responses/E403"
+     },
+     "404": {
+      "$ref": "#/components/responses/E404"
+     },
+     "500": {
+      "$ref": "#/components/responses/E500"
+     }
+    },
+    "description": "The signature drawn on the phone (PNG) and the name of who signed, as an internal note. Signed again: the last one counts. Idempotent with `client_id`. Since API 1.27.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "model": {
+          "type": "string"
+         },
+         "id": {
+          "type": "integer"
+         },
+         "signer": {
+          "type": "string"
+         },
+         "signature": {
+          "type": "object",
+          "properties": {
+           "strokes": {
+            "type": "array",
+            "items": {
+             "type": "array",
+             "items": {
+              "type": "array",
+              "items": {
+               "type": "number"
+              }
+             }
+            }
+           },
+           "width": {
+            "type": "number"
+           },
+           "height": {
+            "type": "number"
+           }
+          },
+          "required": [
+           "strokes",
+           "width",
+           "height"
+          ],
+          "additionalProperties": false
+         },
+         "client_id": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "model",
+         "id",
+         "signer",
+         "signature"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Lang"
+     },
+     {
+      "$ref": "#/components/parameters/Companies"
+     }
+    ]
+   }
+  },
+  "/sale/plan": {
+   "post": {
+    "tags": [
+     "Sales"
+    ],
+    "summary": "Today's plan: the customers to see",
+    "operationId": "sale_plan",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "ok",
+          "data"
+         ],
+         "properties": {
+          "ok": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/DayPlan"
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/E400"
+     },
+     "401": {
+      "$ref": "#/components/responses/E401"
+     },
+     "403": {
+      "$ref": "#/components/responses/E403"
+     },
+     "500": {
+      "$ref": "#/components/responses/E500"
+     }
+    },
+    "description": "The user's activities due today or late on a customer, opportunity or quotation, and today's meetings with a customer; one stop per customer, the road from where the user is (when places are known: base_geolocalize), visited ones last. Requires `sale` (view). Since API 1.27.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "latitude": {
+          "type": "number"
+         },
+         "longitude": {
+          "type": "number"
+         }
+        },
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Lang"
+     },
+     {
+      "$ref": "#/components/parameters/Companies"
+     }
+    ]
+   }
+  },
+  "/sale/plan/add": {
+   "post": {
+    "tags": [
+     "Sales"
+    ],
+    "summary": "Visit a customer today",
+    "operationId": "sale_plan_add",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "ok",
+          "data"
+         ],
+         "properties": {
+          "ok": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/DayPlan"
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/E400"
+     },
+     "401": {
+      "$ref": "#/components/responses/E401"
+     },
+     "403": {
+      "$ref": "#/components/responses/E403"
+     },
+     "404": {
+      "$ref": "#/components/responses/E404"
+     },
+     "500": {
+      "$ref": "#/components/responses/E500"
+     }
+    },
+    "description": "A \"Customer visit\" activity of the user due today (once per customer and day); done when the user checks in there (`/sale/visit`, which also gives a customer without a place the one of the check-in). Since API 1.27.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "integer"
+         },
+         "client_id": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Lang"
+     },
+     {
+      "$ref": "#/components/parameters/Companies"
+     }
+    ]
+   }
+  },
+  "/sale/catalog": {
+   "post": {
+    "tags": [
+     "Sales"
+    ],
+    "summary": "Customers or products kept on the phone",
+    "operationId": "sale_catalog",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "ok",
+          "data"
+         ],
+         "properties": {
+          "ok": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "kind": {
+             "type": "string"
+            },
+            "date": {
+             "type": "string"
+            },
+            "has_more": {
+             "type": "boolean"
+            },
+            "currency": {
+             "type": "object",
+             "properties": {
+              "symbol": {
+               "type": "string"
+              },
+              "position": {
+               "type": "string"
+              },
+              "digits": {
+               "type": "integer"
+              }
+             },
+             "required": [
+              "symbol",
+              "position"
+             ],
+             "additionalProperties": false
+            },
+            "records": {
+             "type": "array",
+             "items": {
+              "oneOf": [
+               {
+                "type": "object",
+                "properties": {
+                 "id": {
+                  "type": "integer"
+                 },
+                 "name": {
+                  "type": "string"
+                 },
+                 "address": {
+                  "oneOf": [
+                   {
+                    "type": "string"
+                   },
+                   {
+                    "const": false
+                   }
+                  ]
+                 }
+                },
+                "required": [
+                 "id",
+                 "name"
+                ],
+                "additionalProperties": false
+               },
+               {
+                "type": "object",
+                "properties": {
+                 "id": {
+                  "type": "integer"
+                 },
+                 "name": {
+                  "type": "string"
+                 },
+                 "code": {
+                  "oneOf": [
+                   {
+                    "type": "string"
+                   },
+                   {
+                    "const": false
+                   }
+                  ]
+                 },
+                 "price": {
+                  "type": "number"
+                 },
+                 "uom": {
+                  "type": "string"
+                 },
+                 "stock": {
+                  "oneOf": [
+                   {
+                    "$ref": "#/components/schemas/SearchExtra"
+                   },
+                   {
+                    "const": false
+                   }
+                  ]
+                 }
+                },
+                "required": [
+                 "id",
+                 "name",
+                 "price",
+                 "uom"
+                ],
+                "additionalProperties": false
+               }
+              ]
+             }
+            },
+            "ids": {
+             "type": "array",
+             "items": {
+              "type": "integer"
+             },
+             "description": "First page only: every record there is now; the phone drops the others."
+            }
+           },
+           "required": [
+            "kind",
+            "date",
+            "has_more",
+            "currency",
+            "records"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/E400"
+     },
+     "401": {
+      "$ref": "#/components/responses/E401"
+     },
+     "403": {
+      "$ref": "#/components/responses/E403"
+     },
+     "500": {
+      "$ref": "#/components/responses/E500"
+     }
+    },
+    "description": "To take an order without a network, any number of records: pages of 500 (`offset`), and with `since` only what changed (a product whose stock moved counts as changed). Products have the list price (an estimate) and the stock. Requires `sale` (view). Since API 1.27.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "kind": {
+          "type": "string",
+          "enum": [
+           "products",
+           "customers"
+          ],
+          "default": "products"
+         },
+         "since": {
+          "type": "string",
+          "description": "`date` of the last sync: only what changed since."
+         },
+         "offset": {
+          "type": "integer"
+         }
+        },
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Lang"
+     },
+     {
+      "$ref": "#/components/parameters/Companies"
+     }
+    ]
+   }
+  },
+  "/sale/order/quick": {
+   "post": {
+    "tags": [
+     "Sales"
+    ],
+    "summary": "A quotation from products and quantities",
+    "operationId": "sale_order_quick",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "ok",
+          "data"
+         ],
+         "properties": {
+          "ok": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer"
+            },
+            "name": {
+             "type": "string"
+            },
+            "amount": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "id",
+            "name",
+            "amount"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/E400"
+     },
+     "401": {
+      "$ref": "#/components/responses/E401"
+     },
+     "403": {
+      "$ref": "#/components/responses/E403"
+     },
+     "404": {
+      "$ref": "#/components/responses/E404"
+     },
+     "500": {
+      "$ref": "#/components/responses/E500"
+     }
+    },
+    "description": "A draft quotation of the user, priced by Odoo with the customer's pricelist. Sent again with the same `client_id` (a phone back online): created once. Since API 1.27.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "partner_id": {
+          "type": "integer"
+         },
+         "lines": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "product_id": {
+             "type": "integer"
+            },
+            "qty": {
+             "type": "number"
+            }
+           },
+           "required": [
+            "product_id",
+            "qty"
+           ],
+           "additionalProperties": false
+          },
+          "description": "100 lines at most; a quantity of 0 is left out."
+         },
+         "note": {
+          "type": "string"
+         },
+         "client_id": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "partner_id",
+         "lines"
         ],
         "additionalProperties": false
        }
@@ -2295,6 +3938,10 @@
          },
          "full": {
           "type": "boolean"
+         },
+         "menu_id": {
+          "type": "integer",
+          "description": "API 1.26: the Odoo menu the record is opened or created from: its form view and context apply (\"My Timesheets\": the timesheet form). Ignored for a menu of another model; a menu the user may not open is refused."
          }
         },
         "required": [
@@ -2383,6 +4030,10 @@
          },
          "changed": {
           "type": "string"
+         },
+         "menu_id": {
+          "type": "integer",
+          "description": "API 1.26: the Odoo menu the record is opened or created from: its form view and context apply (\"My Timesheets\": the timesheet form). Ignored for a menu of another model; a menu the user may not open is refused."
          }
         },
         "required": [
@@ -2468,6 +4119,10 @@
          },
          "id": {
           "type": "integer"
+         },
+         "menu_id": {
+          "type": "integer",
+          "description": "API 1.26: the Odoo menu the record is opened or created from: its form view and context apply (\"My Timesheets\": the timesheet form). Ignored for a menu of another model; a menu the user may not open is refused."
          },
          "values": {
           "$ref": "#/components/schemas/Values"
@@ -2571,6 +4226,10 @@
             "type": "integer"
            }
           ]
+         },
+         "menu_id": {
+          "type": "integer",
+          "description": "API 1.26: the Odoo menu the record is opened or created from: its form view and context apply (\"My Timesheets\": the timesheet form). Ignored for a menu of another model; a menu the user may not open is refused."
          }
         },
         "required": [
@@ -3169,6 +4828,10 @@
          "id": {
           "type": "integer"
          },
+         "menu_id": {
+          "type": "integer",
+          "description": "API 1.26: the Odoo menu the record is opened or created from: its form view and context apply (\"My Timesheets\": the timesheet form). Ignored for a menu of another model; a menu the user may not open is refused."
+         },
          "context": {
           "type": "object",
           "additionalProperties": true
@@ -3525,7 +5188,15 @@
       "application/json": {
        "schema": {
         "type": "object",
-        "properties": {},
+        "properties": {
+         "card_kinds": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "Kinds of card the app can draw beyond `count` and `amount` (`list`). Since API 1.20."
+         }
+        },
         "additionalProperties": false
        }
       }
@@ -3907,6 +5578,10 @@
          },
          "reset": {
           "type": "boolean"
+         },
+         "center": {
+          "type": "string",
+          "description": "API 1.28: middle button of the tab bar, `shortcut:<id>`, `assistant` (when the catalog says `assistant`) or `none`. Absent or unknown: the default."
          }
         },
         "additionalProperties": false
@@ -4196,6 +5871,53 @@
      },
      "404": {
       "description": "No photo, unknown field, or no access"
+     }
+    }
+   }
+  },
+  "/attachment/{id}/image": {
+   "get": {
+    "tags": [
+     "Generic records"
+    ],
+    "summary": "Picture sent in a conversation",
+    "operationId": "attachment_image",
+    "description": "Binary image (not JSON) of an attachment, with Odoo's rights on the document it belongs to. `size`: the longest side in pixels (64 to 1600), the original otherwise. Since API 1.25.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The image",
+      "content": {
+       "image/*": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or invalid token (HTML body)"
+     },
+     "404": {
+      "description": "Not a picture, or no access"
      }
     }
    }
@@ -6358,7 +8080,7 @@
     "properties": {
      "api_version": {
       "type": "string",
-      "example": "1.19"
+      "example": "1.28"
      },
      "odoo_version": {
       "type": "string",
@@ -6972,6 +8694,33 @@
        }
       ]
      },
+     "currency": {
+      "type": "object",
+      "properties": {
+       "symbol": {
+        "type": "string",
+        "example": "₫"
+       },
+       "position": {
+        "type": "string",
+        "enum": [
+         "before",
+         "after"
+        ]
+       },
+       "decimals": {
+        "type": "integer",
+        "example": 0
+       }
+      },
+      "required": [
+       "symbol",
+       "position",
+       "decimals"
+      ],
+      "additionalProperties": false,
+      "description": "Monetary fields only (API 1.23): the currency of the record (its currency field), else the company's."
+     },
      "selection": {
       "type": "array",
       "items": {
@@ -7235,6 +8984,35 @@
           "const": false
          }
         ]
+       },
+       "review_notes": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "icon": {
+           "type": "string"
+          },
+          "text": {
+           "type": "string"
+          },
+          "tone": {
+           "type": "string",
+           "enum": [
+            "neutral",
+            "good",
+            "warn"
+           ]
+          }
+         },
+         "required": [
+          "icon",
+          "text",
+          "tone"
+         ],
+         "additionalProperties": false
+        },
+        "description": "API 1.24: what an approver needs to decide (time off: balance left, who else is off)."
        }
       },
       "required": [
@@ -7401,6 +9179,37 @@
          ],
          "additionalProperties": false
         }
+       },
+       "my_activities": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          },
+          "summary": {
+           "type": "string"
+          },
+          "note": {
+           "type": "string"
+          },
+          "date_deadline": {
+           "type": "string"
+          },
+          "state": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "summary",
+          "date_deadline",
+          "state"
+         ],
+         "additionalProperties": false
+        },
+        "description": "API 1.24: the reader's open activities on this record (marked done with `/activities/done`)."
        }
       },
       "required": [
@@ -7870,10 +9679,50 @@
     ],
     "additionalProperties": false
    },
+   "SearchExtra": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "tone": {
+      "type": "string",
+      "enum": [
+       "success",
+       "warning",
+       "danger",
+       "muted"
+      ]
+     }
+    },
+    "required": [
+     "text",
+     "tone"
+    ],
+    "additionalProperties": false,
+    "description": "A line under a choice: the stock of a product (mobile_stock). Since API 1.27."
+   },
+   "NameSearchItem": {
+    "type": "array",
+    "prefixItems": [
+     {
+      "type": "integer"
+     },
+     {
+      "type": "string"
+     },
+     {
+      "$ref": "#/components/schemas/SearchExtra"
+     }
+    ],
+    "minItems": 2,
+    "maxItems": 3,
+    "description": "`[id, display_name]`, and a third item when a module adds a line under the choice (API 1.27): a product shows its free stock. Older apps read the first two."
+   },
    "NameSearchResult": {
     "type": "array",
     "items": {
-     "$ref": "#/components/schemas/RecordRef"
+     "$ref": "#/components/schemas/NameSearchItem"
     }
    },
    "Activity": {
@@ -8292,6 +10141,17 @@
           }
          ]
         },
+        "model": {
+         "oneOf": [
+          {
+           "type": "string",
+           "description": "API 1.26, key `menu_new`: the model to create (`/form/new` with `menu_id`)."
+          },
+          {
+           "const": false
+          }
+         ]
+        },
         "visible": {
          "type": "boolean"
         },
@@ -8311,6 +10171,21 @@
      },
      "customized": {
       "type": "boolean"
+     },
+     "center": {
+      "oneOf": [
+       {
+        "type": "string",
+        "description": "API 1.28: the user's choice for the middle button of the tab bar: `shortcut:<id>`, `assistant` or `none`; false: the default (first quick action)."
+       },
+       {
+        "const": false
+       }
+      ]
+     },
+     "assistant": {
+      "type": "boolean",
+      "description": "API 1.28: the virtual assistant can be the middle button."
      }
     },
     "required": [
@@ -8322,6 +10197,446 @@
     ],
     "additionalProperties": false,
     "description": "Every block the user may use (feature access, readable KPI records), in their order. Since API 1.9."
+   },
+   "ThreadMessage": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "note",
+       "message",
+       "system"
+      ],
+      "description": "`note`: internal log note; `message`: sent to the followers; `system`: a change made by Odoo (stage, state...), with `tracking`."
+     },
+     "author": {
+      "oneOf": [
+       {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "integer"
+         },
+         "name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "name"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "boolean",
+        "enum": [
+         false
+        ]
+       }
+      ],
+      "description": "The partner (photo: `/image/res.partner/{id}/image_128`)."
+     },
+     "is_mine": {
+      "type": "boolean"
+     },
+     "date": {
+      "type": "string",
+      "description": "UTC, `YYYY-MM-DD HH:MM:SS`."
+     },
+     "body": {
+      "type": "string",
+      "description": "Plain text."
+     },
+     "tracking": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "field": {
+         "type": "string"
+        },
+        "old": {
+         "type": "string"
+        },
+        "new": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "field",
+        "old",
+        "new"
+       ],
+       "additionalProperties": false
+      },
+      "description": "Changed fields of a `system` message (empty on Odoo 20, whose tracking moved)."
+     },
+     "attachments": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "integer"
+        },
+        "name": {
+         "type": "string"
+        },
+        "mimetype": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "id",
+        "name",
+        "mimetype"
+       ],
+       "additionalProperties": false
+      },
+      "description": "Pictures: `/attachment/{id}/image`."
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "author",
+     "is_mine",
+     "date",
+     "body",
+     "tracking",
+     "attachments"
+    ],
+    "additionalProperties": false,
+    "description": "Since API 1.25."
+   },
+   "Thread": {
+    "type": "object",
+    "properties": {
+     "display_name": {
+      "type": "string"
+     },
+     "messages": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ThreadMessage"
+      },
+      "description": "Newest first."
+     },
+     "has_more": {
+      "type": "boolean",
+      "description": "Older messages: ask again with `before_id` = the last id."
+     },
+     "can_post": {
+      "type": "boolean",
+      "description": "The right the web chatter asks for to post (write on the record, or read where the model allows it)."
+     },
+     "recipients": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Followers outside the company (customers, vendors): a `message` is emailed to them."
+     },
+     "report": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/FieldReport"
+       },
+       {
+        "type": "boolean",
+        "enum": [
+         false
+        ]
+       }
+      ],
+      "description": "Work at the customer's (tasks, maintenance, repairs, tickets): the field report; false on other records. Since API 1.27."
+     }
+    },
+    "required": [
+     "display_name",
+     "messages",
+     "has_more",
+     "can_post",
+     "recipients"
+    ],
+    "additionalProperties": false,
+    "description": "Since API 1.25. Odoo's \"X created\" line is given in the reader's language and automatic lines with nothing to read are left out (API 1.27)."
+   },
+   "FieldReport": {
+    "type": "object",
+    "properties": {
+     "before": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "integer"
+        },
+        "name": {
+         "type": "string"
+        },
+        "mimetype": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "id",
+        "name",
+        "mimetype"
+       ],
+       "additionalProperties": false
+      },
+      "description": "Photos before the work: `/attachment/{id}/image`."
+     },
+     "after": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "integer"
+        },
+        "name": {
+         "type": "string"
+        },
+        "mimetype": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "id",
+        "name",
+        "mimetype"
+       ],
+       "additionalProperties": false
+      },
+      "description": "Photos after the work."
+     },
+     "signature": {
+      "oneOf": [
+       {
+        "type": "object",
+        "properties": {
+         "by": {
+          "type": "string"
+         },
+         "date": {
+          "type": "string"
+         },
+         "attachment_id": {
+          "oneOf": [
+           {
+            "type": "integer"
+           },
+           {
+            "const": false
+           }
+          ]
+         }
+        },
+        "required": [
+         "by",
+         "date",
+         "attachment_id"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "const": false
+       }
+      ]
+     },
+     "signer": {
+      "type": "string",
+      "description": "The customer of the record: the name to start from."
+     },
+     "can_add": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "before",
+     "after",
+     "signature",
+     "signer",
+     "can_add"
+    ],
+    "additionalProperties": false,
+    "description": "Kept as internal notes of their own kind in the chatter: the office sees them on the web. Since API 1.27."
+   },
+   "PlanStop": {
+    "type": "object",
+    "properties": {
+     "partner_id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "address": {
+      "oneOf": [
+       {
+        "type": "string"
+       },
+       {
+        "const": false
+       }
+      ]
+     },
+     "phone": {
+      "oneOf": [
+       {
+        "type": "string"
+       },
+       {
+        "const": false
+       }
+      ]
+     },
+     "latitude": {
+      "oneOf": [
+       {
+        "type": "number"
+       },
+       {
+        "const": false
+       }
+      ]
+     },
+     "longitude": {
+      "oneOf": [
+       {
+        "type": "number"
+       },
+       {
+        "const": false
+       }
+      ]
+     },
+     "reasons": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "type": "string",
+         "enum": [
+          "activity",
+          "event"
+         ]
+        },
+        "text": {
+         "type": "string"
+        },
+        "time": {
+         "oneOf": [
+          {
+           "type": "string"
+          },
+          {
+           "const": false
+          }
+         ]
+        },
+        "late": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "kind",
+        "text",
+        "time",
+        "late"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "time": {
+      "oneOf": [
+       {
+        "type": "string"
+       },
+       {
+        "const": false
+       }
+      ]
+     },
+     "visited": {
+      "oneOf": [
+       {
+        "type": "string"
+       },
+       {
+        "const": false
+       }
+      ]
+     },
+     "activity_ids": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "distance_km": {
+      "oneOf": [
+       {
+        "type": "number"
+       },
+       {
+        "const": false
+       }
+      ]
+     },
+     "drive_minutes": {
+      "oneOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "boolean",
+        "enum": [
+         false
+        ]
+       }
+      ],
+      "description": "Driving time from where the user is, when a routing service is set."
+     }
+    },
+    "required": [
+     "partner_id",
+     "name",
+     "reasons",
+     "visited",
+     "activity_ids"
+    ],
+    "additionalProperties": false,
+    "description": "One customer to see today. Since API 1.27."
+   },
+   "DayPlan": {
+    "type": "object",
+    "properties": {
+     "date": {
+      "type": "string"
+     },
+     "stops": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/PlanStop"
+      },
+      "description": "Meetings by time, then the nearest next, visited last."
+     }
+    },
+    "required": [
+     "date",
+     "stops"
+    ],
+    "additionalProperties": false,
+    "description": "Since API 1.27."
    },
    "NoteResult": {
     "type": "object",
@@ -8585,13 +10900,7 @@
        "properties": {
         "key": {
          "type": "string",
-         "enum": [
-          "approvals",
-          "sales",
-          "purchases",
-          "people",
-          "stock"
-         ]
+         "description": "Built-in: `approvals`, `sales`, `purchases`, `people`, `stock`. Other modules add their own (`doo`, `doo_<id>`: dashboards built by users)."
         },
         "label": {
          "type": "string"
@@ -8661,8 +10970,10 @@
       "type": "string",
       "enum": [
        "count",
-       "amount"
-      ]
+       "amount",
+       "list"
+      ],
+      "description": "`list` (since API 1.20) is only sent when the request lists it in `card_kinds`."
      },
      "title": {
       "type": "string"
@@ -8676,6 +10987,33 @@
      },
      "value": {
       "type": "number"
+     },
+     "rows": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "integer"
+        },
+        "title": {
+         "type": "string"
+        },
+        "subtitle": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "id",
+        "title"
+       ],
+       "additionalProperties": false
+      },
+      "description": "`list` cards: the first records (their `model` is the card's); `value` is how many match in all."
+     },
+     "model": {
+      "type": "string",
+      "description": "`list` cards: technical name of the model of the rows (opens `Record`)."
      },
      "previous": {
       "type": "number",
@@ -9089,12 +11427,23 @@
         },
         "key": {
          "type": "string",
-         "description": "timeoff_new, expense_new, attendance, notifications, activities, employees, menu (+ menu_id)... Unknown keys: ignore."
+         "description": "timeoff_new, expense_new, attendance, notifications, activities, employees, menu (+ menu_id), menu_new (+ menu_id, model; API 1.26)... Unknown keys: ignore."
         },
         "menu_id": {
          "oneOf": [
           {
            "type": "integer"
+          },
+          {
+           "const": false
+          }
+         ]
+        },
+        "model": {
+         "oneOf": [
+          {
+           "type": "string",
+           "description": "API 1.26, key `menu_new`: the model to create."
           },
           {
            "const": false
@@ -9109,6 +11458,90 @@
        ],
        "additionalProperties": false
       }
+     },
+     "center": {
+      "oneOf": [
+       {
+        "type": "object",
+        "properties": {
+         "kind": {
+          "type": "string",
+          "enum": [
+           "shortcut",
+           "assistant",
+           "none"
+          ]
+         },
+         "shortcut": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer"
+           },
+           "label": {
+            "type": "string"
+           },
+           "icon": {
+            "oneOf": [
+             {
+              "type": "string"
+             },
+             {
+              "const": false
+             }
+            ]
+           },
+           "color": {
+            "type": "string"
+           },
+           "key": {
+            "type": "string"
+           },
+           "menu_id": {
+            "oneOf": [
+             {
+              "type": "integer"
+             },
+             {
+              "const": false
+             }
+            ]
+           },
+           "model": {
+            "oneOf": [
+             {
+              "type": "string"
+             },
+             {
+              "const": false
+             }
+            ]
+           }
+          },
+          "required": [
+           "id",
+           "label",
+           "key"
+          ],
+          "additionalProperties": false,
+          "description": "With kind `shortcut`: the quick action to run, as in `shortcuts`."
+         },
+         "chosen": {
+          "type": "boolean",
+          "description": "false: not chosen by the user, the first quick action of their home screen."
+         }
+        },
+        "required": [
+         "kind",
+         "chosen"
+        ],
+        "additionalProperties": false,
+        "description": "Round button in the middle of the tab bar (API 1.28); false: nothing to show."
+       },
+       {
+        "const": false
+       }
+      ]
      }
     },
     "required": [
@@ -9275,6 +11708,15 @@
        "minItems": 2,
        "maxItems": 2
       }
+     },
+     "can_create": {
+      "type": "boolean",
+      "description": "API 1.21: the user may create records of this model (`/form/new`)."
+     },
+     "create_context": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "API 1.21: the `default_*` keys of the menu's action, sent back to `/form/new`."
      },
      "key": {
       "type": "string",
@@ -9704,12 +12146,62 @@
      },
      "version": {
       "type": "string"
+     },
+     "approvals": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/WaitingApproval"
+      },
+      "description": "API 1.24: requests waiting for the reader's decision (the \"Waiting for you\" cards of the overview that are not zero), whether or not they have an activity."
      }
     },
     "required": [
      "records",
      "counts",
      "version"
+    ],
+    "additionalProperties": false
+   },
+   "WaitingApproval": {
+    "type": "object",
+    "properties": {
+     "key": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "icon": {
+      "type": "string"
+     },
+     "color": {
+      "type": "string"
+     },
+     "tile": {
+      "oneOf": [
+       {
+        "type": "string",
+        "description": "Home tile that opens the list of these requests."
+       },
+       {
+        "const": false
+       }
+      ]
+     },
+     "value": {
+      "type": "integer",
+      "description": "How many are waiting."
+     },
+     "extra": {
+      "type": "integer",
+      "description": "How many of them have no activity of the reader in `records`: what to add to the activity count without counting a request twice."
+     }
+    },
+    "required": [
+     "key",
+     "title",
+     "value",
+     "extra"
     ],
     "additionalProperties": false
    },

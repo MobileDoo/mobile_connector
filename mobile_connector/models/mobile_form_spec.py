@@ -40,6 +40,9 @@ FIELD_ATTRIBUTES = ['type', 'string', 'help', 'relation', 'selection', 'required
 DANGER_HINTS = ('refuse', 'reject', 'cancel', 'delete', 'unlink')
 
 
+# Fields that hold the code printed on a thing (a QR code, a barcode), searched when the name finds nothing.
+CODE_FIELDS = ('barcode', 'serial_no', 'default_code', 'code', 'ref')
+
 class MobileFormSpec(models.AbstractModel):
     _name = 'mobile.form.spec'
     _description = 'Mobile Form Spec Engine'
@@ -47,6 +50,19 @@ class MobileFormSpec(models.AbstractModel):
     # ------------------------------------------------------------------
     # View parsing
     # ------------------------------------------------------------------
+
+    @api.model
+    def _menu_form_view(self, model_name):
+        """The form view of the menu the record is opened from (API 1.26, `mobile_form_view_id` in the context, set
+        from the request's `menu_id`), when it is a form of this model; None = the model's default form.
+
+        "My Timesheets" shows `account.analytic.line` in hr_timesheet's form (date, project, task, hours); the model's
+        default form is the accounting one (description, amount): without it a timesheet could not be logged."""
+        view_id = self.env.context.get('mobile_form_view_id')
+        if not view_id:
+            return None
+        view = self.env['ir.ui.view'].sudo().browse(int(view_id)).exists()
+        return view.id if view and view.type == 'form' and view.model == model_name else None
 
     @api.model
     def _parse_view(self, model_name, view_type='form', view_id=None):
@@ -59,6 +75,8 @@ class MobileFormSpec(models.AbstractModel):
         `get_view` already applies view inheritance and strips nodes the user
         cannot see because of `groups`.
         """
+        if view_id is None and view_type == 'form':
+            view_id = self._menu_form_view(model_name)
         view = self.env[model_name].get_view(view_id=view_id, view_type=view_type)
         arch = etree.fromstring(view['arch'])
 
@@ -389,6 +407,24 @@ class MobileFormSpec(models.AbstractModel):
         }
 
     @api.model
+    def _currency_of(self, model_name, fname, record, current):
+        """API 1.23: `{symbol, position, decimals}` of a monetary field, so the app can write "10.626.000 ₫".
+
+        The currency is the one the record carries in the field's currency field (an order in dollars shows
+        dollars), else the company's.
+        """
+        Model = self.env[model_name]
+        currency = self.env.company.currency_id
+        currency_field = Model._fields[fname].get_currency_field(Model)
+        if currency_field:
+            value = current.get(currency_field)
+            if isinstance(value, (list, tuple)) and value:
+                currency = self.env['res.currency'].browse(value[0])
+            elif record and record._fields.get(currency_field) and record[currency_field]:
+                currency = record[currency_field]
+        return {'symbol': currency.symbol, 'position': currency.position, 'decimals': currency.decimal_places}
+
+    @api.model
     def _field_meta(self, fname, desc, nodes):
         meta = {
             'name': fname,
@@ -409,6 +445,10 @@ class MobileFormSpec(models.AbstractModel):
         buttons, seen = [], set()
         for attrs in button_nodes:
             label = attrs.get('string') or attrs.get('title') or attrs.get('name') or ''
+            if attrs.get('type') == 'action' and str(attrs.get('name') or '').isdigit() and not (attrs.get('string') or attrs.get('title')):
+                # A stat button names its action by id ("%(module.action)d"): show the action's name, not the number.
+                action = self.env['ir.actions.actions'].sudo().browse(int(attrs['name'])).exists()
+                label = action.name or label
             if attrs.get('special'):
                 buttons.append({
                     'key': f"special:{attrs['special']}", 'type': 'special', 'name': attrs['special'],
@@ -485,6 +525,8 @@ class MobileFormSpec(models.AbstractModel):
             if desc['type'] == 'binary' and not any(n.get('widget') in BINARY_WIDGETS for n in nodes):
                 continue  # file fields, attachments: not part of a mobile form
             meta = self._field_meta(fname, desc, nodes)
+            if desc['type'] == 'monetary':
+                meta['currency'] = self._currency_of(model_name, fname, record, current)
             meta.update(self._field_state(desc, nodes, ctx))
             if desc['type'] == 'one2many':
                 meta['readonly'] = True
@@ -497,7 +539,7 @@ class MobileFormSpec(models.AbstractModel):
             'model': model_name,
             'id': record.id if record else False,
             'version': version,
-            'display_name': record.display_name if record else False,
+            'display_name': self.env['mobile.menu.service']._row_title(record) if record else False,
             'fields': spec_fields,
             'order': [f for f in field_names if f in spec_fields],
             'values': self._spec_values(model_name, record, values, current, descs),
@@ -629,7 +671,34 @@ class MobileFormSpec(models.AbstractModel):
     def _name_search(self, model_name, fname, query='', record=None, values=None, limit=20, view_id=None):
         desc, domain, context = self._field_domain_context(model_name, fname, record, values, view_id)
         comodel = self.env[desc['relation']].with_context(**context)
-        return [[rec_id, name] for rec_id, name in comodel.name_search(query or '', domain, limit=limit)]
+        return self._name_search_or_code(comodel, query, domain, limit)
+
+    @api.model
+    def _name_search_or_code(self, comodel, query, domain, limit):
+        """Odoo's name_search; nothing found, the exact code (API 1.26): a QR code scanned on a machine is its serial
+        number, which the name search of equipment does not look at."""
+        found = [[rec_id, name] for rec_id, name in comodel.name_search(query or '', domain, limit=limit)]
+        if not found and query:
+            for code in CODE_FIELDS:
+                if code in comodel._fields and comodel._fields[code].type == 'char':
+                    records = comodel.search(list(domain or []) + [(code, '=', query.strip())], limit=limit)
+                    if records:
+                        found = [[record.id, record.display_name] for record in records]
+                        break
+        extras = self._name_search_extras(comodel, [rec_id for rec_id, _name in found]) if found else {}
+        return [[rec_id, name, extras[rec_id]] if rec_id in extras else [rec_id, name] for rec_id, name in found]
+
+    @api.model
+    def _name_search_extras(self, comodel, ids):
+        """A line under some choices (API 1.27), {id: {'text': str, 'tone': 'success'|'warning'|'danger'|'muted'}}:
+        modules add what helps to pick (mobile_stock: the stock of a product)."""
+        return {}
+
+    @api.model
+    def _name_search_extras_changed(self, comodel, since):
+        """Ids of `comodel` whose line under the choice may have changed since `since` without the record itself
+        changing (stock moved): the catalog kept on the phone refreshes them (API 1.27)."""
+        return []
 
     # ------------------------------------------------------------------
     # Buttons & actions

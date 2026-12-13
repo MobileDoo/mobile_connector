@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Users list and form, Action menu: for a lost phone or a person who left, without archiving the account. -->
+    <record id="action_revoke_devices" model="ir.actions.server">
+        <field name="name">Revoke mobile devices</field>
+        <field name="model_id" ref="base.model_res_users"/>
+        <field name="binding_model_id" ref="base.model_res_users"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">records.action_mobile_revoke_devices()</field>
+    </record>
+
+    <!-- Push Messages list, Action menu: after the gateway or Firebase was down for longer than the retry window. -->
+    <record id="action_retry_push_messages" model="ir.actions.server">
+        <field name="name">Retry sending</field>
+        <field name="model_id" ref="model_mobile_push_message"/>
+        <field name="binding_model_id" ref="model_mobile_push_message"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_retry()</field>
+    </record>
+</odoo>

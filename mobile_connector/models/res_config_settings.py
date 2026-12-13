@@ -34,6 +34,7 @@ class ResConfigSettings(models.TransientModel):
     mobile_push_activity = fields.Boolean(string='Push new activities', config_parameter='mobile_connector.push_activity')
     mobile_push_inbox = fields.Boolean(string='Push Inbox messages', config_parameter='mobile_connector.push_inbox')
     mobile_menu_browser = fields.Boolean(string='Odoo menus in the app', default=True)
+    mobile_pin_announcements = fields.Boolean(string='Pin company announcements at the top', default=True)
     mobile_require_app_lock = fields.Boolean(
         string='Require biometric app lock', config_parameter='mobile_connector.require_app_lock')
     # Site-level like `site_name`: the site's main company, whatever company the admin is working in.
@@ -122,6 +123,7 @@ class ResConfigSettings(models.TransientModel):
         res['mobile_push_provider'] = self.env['mobile.api']._mobile_push_provider()
         # Stored as 'True'/'False' (unset = on), unlike config_parameter booleans that drop False.
         res['mobile_menu_browser'] = self.env['mobile.menu.service']._mobile_enabled()
+        res['mobile_pin_announcements'] = self.env['mobile.api']._mobile_announcements_pinned()
         return res
 
     def set_values(self):
@@ -144,3 +146,5 @@ class ResConfigSettings(models.TransientModel):
         if account:
             icp.set_param('mobile_connector.firebase_service_account', json.dumps(account))
         self.env['ir.config_parameter'].sudo().set_param('mobile_connector.menu_browser', str(bool(self.mobile_menu_browser)))
+        self.env['ir.config_parameter'].sudo().set_param('mobile_connector.pin_announcements',
+                                                         str(bool(self.mobile_pin_announcements)))

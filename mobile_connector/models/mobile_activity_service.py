@@ -101,6 +101,8 @@ class MobileActivityService(models.AbstractModel):
             'records': [self._serialize(activity, model_names, quick=with_actions) for activity in activities],
             'counts': {name: Activity.search_count(base + self._filter_domain(name)) for name in FILTERS},
             'version': self._mobile_version(),
+            # Requests waiting for the reader's decision that may have no activity (API 1.24).
+            'approvals': self.env['mobile.dashboard.service']._mobile_waiting(),
         }
 
     @api.model
@@ -206,7 +208,25 @@ class MobileRecordViewer(models.AbstractModel):
             if state and state.type == 'selection' else []
         spec['attachments'] = self.env['mobile.record.service']._attachments(record)
         spec['messages'] = self._messages(record)
+        spec['my_activities'] = self._my_activities(record)
         return spec
+
+    @api.model
+    def _my_activities(self, record):
+        """The reader's open activities on the record (API 1.24): a notification "X assigned to you" opens the record,
+        and the screen must show what to do there, with its "Done" button."""
+        if 'activity_ids' not in record._fields:
+            return []
+        activities = self.env['mail.activity'].search(
+            [('res_model', '=', record._name), ('res_id', '=', record.id), ('user_id', '=', self.env.uid)],
+            order='date_deadline asc, id asc')
+        return [{
+            'id': a.id,
+            'summary': a.summary or a.activity_type_id.name or '',
+            'note': html2plaintext(a.note or '').strip(),
+            'date_deadline': fields.Date.to_string(a.date_deadline),
+            'state': a.state,
+        } for a in activities]
 
     @api.model
     def _mobile_action(self, record, key):

@@ -183,6 +183,9 @@ class MobileConnectorController(http.Controller):
     @mobile_route('/mobile/api/v1/form/name_search')
     def form_name_search(self, payload):
         model = self._model(payload)
+        if payload.get('menu_id'):  # API 1.26: the field as the menu's form shows it (domain, context)
+            view_id, context = request.env['mobile.menu.service']._menu_form(int(payload['menu_id']), model)
+            request.update_context(**context, **({'mobile_form_view_id': view_id} if view_id else {}))
         record = get_record(model, payload.get('id'))
         return request.env['mobile.form.spec'].with_context(**(payload.get('context') or {}))._name_search(
             model, payload.get('field'), payload.get('query') or '',

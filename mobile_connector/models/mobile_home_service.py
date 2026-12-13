@@ -24,9 +24,15 @@ class MobileApi(models.AbstractModel):
         """Quick actions the app knows: [{key, label, feature, capability}]. Feature modules add theirs."""
         return [
             {'key': 'menu', 'label': _('Open an Odoo menu'), 'feature': 'menus', 'capability': None},
+            {'key': 'menu_new', 'label': _('Create in an Odoo menu'), 'feature': 'menus', 'capability': None},
             {'key': 'notifications', 'label': _('Notifications'), 'feature': 'notifications', 'capability': None},
             {'key': 'activities', 'label': _('To do'), 'feature': 'activities', 'capability': None},
         ]
+
+    @api.model
+    def _mobile_announcements_pinned(self):
+        """Settings > Mobile > "Pin company announcements at the top" (on by default)."""
+        return self.env['ir.config_parameter'].sudo().get_param('mobile_connector.pin_announcements', 'True') != 'False'
 
     @api.model
     def _mobile_home_sections(self):
@@ -38,13 +44,15 @@ class MobileApi(models.AbstractModel):
         (`list:<id>`), added by the catalog.
         """
         return [
-            {'key': 'announcements', 'label': _('Announcements'), 'feature': 'core', 'sequence': 0, 'locked': True},
+            # Pinned at the top (Settings > Mobile, on by default); off, a block the layouts and the user place.
+            {'key': 'announcements', 'label': _('Announcements'), 'feature': 'core', 'sequence': 0,
+             'locked': self._mobile_announcements_pinned()},
             {'key': 'activities', 'label': _('To do'), 'feature': 'activities', 'sequence': 10},
             {'key': 'shortcuts', 'label': _('Quick actions'), 'feature': 'core', 'sequence': 20,
              'sizes': ['icons', 'buttons']},
             {'key': 'kpis', 'label': _('KPIs'), 'feature': 'core', 'sequence': 30, 'sizes': ['compact', 'large']},
             {'key': 'tiles', 'label': _('Features'), 'feature': 'core', 'sequence': 50,
-             'sizes': ['cols3', 'cols2', 'cols4']},
+             'sizes': ['cols4', 'cols3', 'cols2']},
             {'key': 'apps', 'label': _('Odoo apps'), 'feature': 'menus', 'sequence': 60},
         ]
 
@@ -124,7 +132,7 @@ class MobileApi(models.AbstractModel):
         # Configured tiles first, in the admin's order; the other allowed tiles can be added.
         for item in tile_items.values():
             if allowed(next((t for t in tiles_declared if t['key'] == item.tile_key), None)):
-                tiles.append({'key': item.tile_key, 'label': item.name or False,
+                tiles.append({'key': item.tile_key, 'label': item._label() or False,
                               'visible': item.locked or item._default_for_user(), 'locked': item.locked})
         for declared in tiles_declared:
             if declared['key'] not in tile_items:
@@ -140,7 +148,7 @@ class MobileApi(models.AbstractModel):
             if value is None:  # cannot read these records: not available
                 continue
             kpis.append({
-                'id': item.id, 'label': item.name, 'icon': item.icon or False, 'color': item.color,
+                'id': item.id, 'label': item._label(), 'icon': item.icon or False, 'color': item.color,
                 'value': value, 'unit': item._kpi_unit(self.env), 'menu_id': item._openable_menu(self.env),
                 'trend': self._safe_trend(item),
                 'visible': item.locked or item._default_for_user(), 'locked': item.locked,
@@ -151,11 +159,16 @@ class MobileApi(models.AbstractModel):
         for item in items.filtered(lambda i: i.kind == 'shortcut'):
             if not allowed(shortcuts_declared.get(item.shortcut_key)):
                 continue
-            menu_id = item._openable_menu(self.env) if item.shortcut_key == 'menu' else False
-            if item.shortcut_key == 'menu' and not menu_id:
+            by_menu = item.shortcut_key in ('menu', 'menu_new')
+            menu_id = item._openable_menu(self.env) if by_menu else False
+            if by_menu and not menu_id:
                 continue
-            shortcuts.append({'id': item.id, 'label': item.name, 'icon': item.icon or False, 'color': item.color,
-                              'key': item.shortcut_key, 'menu_id': menu_id,
+            # "Create in an Odoo menu" (API 1.26): the empty form of the menu's model, if the user may create one.
+            model = item.sudo().menu_id.action.res_model if item.shortcut_key == 'menu_new' else False
+            if model and not self.env['mobile.record.viewer']._can_create(model):
+                continue
+            shortcuts.append({'id': item.id, 'label': item._label(), 'icon': item.icon or False, 'color': item.color,
+                              'key': item.shortcut_key, 'menu_id': menu_id, 'model': model or False,
                               'visible': item.locked or item._default_for_user(), 'locked': item.locked})
 
         # Record lists: each one its own block (`list:<id>`), available when the user may open its menu.
@@ -175,7 +188,7 @@ class MobileApi(models.AbstractModel):
             if allowed(s) and (s['key'] not in content or content[s['key']])
         ]
         sections += [{'key': key, 'visible': item.locked or item._default_for_user(), 'locked': item.locked,
-                      'label': item.name, 'sequence': 40 + item.sequence / 1000}
+                      'label': item._label(), 'sequence': 40 + item.sequence / 1000}
                      for key, item in lists.items()]
         sections = [{k: v for k, v in s.items() if k != 'sequence'} for s in sorted(sections, key=lambda s: s['sequence'])]
 
@@ -220,8 +233,35 @@ class MobileApi(models.AbstractModel):
                         entry['size'] = choice['size']
                     arranged.append(entry)
             catalog[kind] = arranged + list(entries.values())
+        if self._mobile_announcements_pinned():
+            # Pinned: first, whatever the role layout or the user's own order says.
+            sections = catalog['sections']
+            catalog['sections'] = ([s for s in sections if s['key'] == 'announcements']
+                                   + [s for s in sections if s['key'] != 'announcements'])
         catalog['customized'] = bool(preference)
+        catalog['_center'] = data.get('center') or False
         return catalog
+
+    @api.model
+    def _mobile_home_center(self, arranged):
+        """The round button in the middle of the tab bar (API 1.28), chosen by the user (Customize):
+        `{'kind': 'shortcut', 'shortcut': {...}}`, `{'kind': 'assistant'}` or `{'kind': 'none'}`; not chosen, the first
+        quick action of their home screen. False when there is nothing to put there."""
+        choice = arranged.get('_center') or ''
+        if choice == 'none':
+            return {'kind': 'none', 'chosen': True}
+        if choice == 'assistant' and 'assistant' in self._mobile_features():
+            return {'kind': 'assistant', 'chosen': True}
+
+        def plain(entry):
+            return {k: v for k, v in entry.items() if k not in ('visible', 'locked')}
+
+        if choice.startswith('shortcut:'):
+            entry = next((e for e in arranged['shortcuts'] if f"shortcut:{e['id']}" == choice), None)
+            if entry:
+                return {'kind': 'shortcut', 'shortcut': plain(entry), 'chosen': True}
+        first = next((e for e in arranged['shortcuts'] if e['visible']), None)
+        return {'kind': 'shortcut', 'shortcut': plain(first), 'chosen': False} if first else False
 
     @api.model
     def _mobile_home(self):
@@ -263,6 +303,8 @@ class MobileApi(models.AbstractModel):
             # API 1.11: record lists (blocks `list:<id>`) and company announcements.
             'lists': lists,
             'announcements': arranged['_announcements']._mobile_data() if 'announcements' in sections else [],
+            # API 1.28: the round button in the middle of the tab bar.
+            'center': self._mobile_home_center(arranged),
         }
 
     @api.model
@@ -270,7 +312,10 @@ class MobileApi(models.AbstractModel):
         """Everything the user may show, hide and reorder (`/home/catalog`)."""
         arranged = self._mobile_home_arranged()
         return {kind: arranged[kind] for kind in ('sections', 'tiles', 'kpis', 'shortcuts')} | {
-            'customized': arranged['customized']}
+            'customized': arranged['customized'],
+            # API 1.28: the user's choice for the middle button (`shortcut:<id>`, `assistant`, `none`), False: default.
+            'center': arranged['_center'],
+            'assistant': 'assistant' in self._mobile_features()}
 
     @api.model
     def _mobile_home_save(self, payload):
@@ -287,6 +332,12 @@ class MobileApi(models.AbstractModel):
                            **({'size': choice['size']} if isinstance(choice.get('size'), str) else {})}
                           for choice in payload.get(kind) or []
                           if isinstance(choice, dict) and choice.get('id') in known]
+        center = payload.get('center')
+        shortcut_ids = {f"shortcut:{entry['id']}" for entry in catalog['shortcuts']}
+        if 'assistant' in self._mobile_features():
+            shortcut_ids.add('assistant')
+        if isinstance(center, str) and (center == 'none' or center in shortcut_ids):
+            data['center'] = center
         Preference._store(self.env.user, data)
         return self._mobile_home()
 
