@@ -196,3 +196,138 @@ msgstr "이 종류의 다음 단계는 여기서 사용할 수 없습니다."
 #, python-format
 msgid "Choose the date of the next step."
 msgstr "다음 단계의 날짜를 선택하세요."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "Choose a note or a message."
+msgstr "메모 또는 메시지를 선택하세요."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "Write something or add a photo."
+msgstr "내용을 입력하거나 사진을 추가하세요."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#, python-format
+msgid "The text is too long (%(max)s characters at most)."
+msgstr "텍스트가 너무 깁니다(최대 %(max)s자)."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "You cannot write on this record."
+msgstr "이 레코드에 글을 쓸 수 없습니다."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#, python-format
+msgid "Send %(max)s files at most at once."
+msgstr "한 번에 최대 %(max)s개 파일까지 보낼 수 있습니다."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "A file is empty."
+msgstr "빈 파일이 있습니다."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "A file could not be read."
+msgstr "읽을 수 없는 파일이 있습니다."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#, python-format
+msgid "A file is larger than %(size)s MB."
+msgstr "%(size)sMB보다 큰 파일이 있습니다."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_share.py:0
+msgid "This document cannot be shared with a link."
+msgstr "이 문서는 링크로 공유할 수 없습니다."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_home_service.py:0
+msgid "Create in an Odoo menu"
+msgstr "Odoo 메뉴에서 만들기"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_menu_service.py:0
+msgid "Timesheet"
+msgstr "타임시트"
+
+#. module: mobile_connector
+#: model:ir.model.fields,field_description:mobile_connector.field_res_config_settings__mobile_pin_announcements
+msgid "Pin company announcements at the top"
+msgstr "회사 공지를 맨 위에 고정"
+
+#. module: mobile_connector
+#: model_terms:ir.ui.view,arch_db:mobile_connector.res_config_settings_view_form
+msgid "Company announcements stay at the top of the home screen, above everything else; off: they are a block like the others, placed by the role layouts and the user."
+msgstr "회사 공지가 홈 화면 맨 위에 고정됩니다. 끄면 다른 블록처럼 역할 레이아웃과 사용자가 배치합니다."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "This record has no field report."
+msgstr "이 기록에는 현장 보고서가 없습니다."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "Choose photos before or after the work."
+msgstr "작업 전 또는 작업 후 사진을 선택하세요."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "Take a photo first."
+msgstr "먼저 사진을 찍으세요."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#: model:mail.message.subtype,name:mobile_connector.mt_photos_before
+msgid "Photos before the work"
+msgstr "작업 전 사진"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#: model:mail.message.subtype,name:mobile_connector.mt_photos_after
+msgid "Photos after the work"
+msgstr "작업 후 사진"
+
+#. module: mobile_connector
+#: model:mail.message.subtype,name:mobile_connector.mt_signature
+msgid "Customer signature"
+msgstr "고객 서명"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "Write the name of the person who signs."
+msgstr "서명하는 사람의 이름을 입력하세요."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#, python-format
+msgid "Work confirmed by %(name)s (signature attached)."
+msgstr "%(name)s 님이 작업을 확인했습니다(서명 첨부)."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_form_spec.py:0
+msgid "The signature is empty."
+msgstr "서명이 비어 있습니다."

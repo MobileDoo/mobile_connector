@@ -6,7 +6,8 @@ client's counter and inbox update at the same time.
 """
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import html2plaintext
+
+from .mobile_thread_service import message_text
 
 FILTERS = ('unread', 'all')
 BODY_MAX = 400
@@ -43,7 +44,7 @@ class MobileNotificationService(models.AbstractModel):
     @api.model
     def _serialize(self, message, unread_ids, model_names):
         author = message.author_id
-        body = html2plaintext(message.body or '').strip()
+        body = message_text(message.body)
         if not body and message.subtype_id:
             body = message.subtype_id.name or ''
         return {

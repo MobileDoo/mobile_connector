@@ -88,7 +88,7 @@ class MobileHomeItem(models.Model):
             if item.kind == 'shortcut':
                 if not item.shortcut_key:
                     raise ValidationError(_('Choose the action of the quick action.'))
-                if item.shortcut_key == 'menu' and not item.menu_id:
+                if item.shortcut_key in ('menu', 'menu_new') and not item.menu_id:
                     raise ValidationError(_('Choose the Odoo menu to open.'))
                 if not item.name:
                     raise ValidationError(_('A quick action needs a label.'))
@@ -129,6 +129,16 @@ class MobileHomeItem(models.Model):
     # ------------------------------------------------------------------
     # What the current user gets
     # ------------------------------------------------------------------
+
+    def _label(self):
+        """The name in the reader's language. An item of an industry pack whose name was never translated in it (the
+        language was installed after the pack was applied) gets the pack's own translation instead of English."""
+        self.ensure_one()
+        name = self.name
+        lang = self.env.lang or 'en_US'
+        if not name or lang == 'en_US' or name != self.with_context(lang='en_US').name:
+            return name
+        return self.env['mobile.home.layout']._industry_word(name, lang) or name
 
     def _default_for_user(self):
         """Shown by default to the current user (the item's role targeting)."""
@@ -177,7 +187,7 @@ class MobileHomeItem(models.Model):
             return None
         data = env['mobile.menu.service']._mobile_list(menu_id, limit=config.list_limit, kpi_id=config.id)
         return {
-            'id': config.id, 'label': config.name, 'icon': config.icon or False, 'color': config.color,
+            'id': config.id, 'label': config._label(), 'icon': config.icon or False, 'color': config.color,
             'menu_id': menu_id, 'model': data['menu']['model'], 'total': data['total'], 'columns': data['columns'][:2],
             'records': data['records'], 'state_selection': data['state_selection'],
         }

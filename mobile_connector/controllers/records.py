@@ -4,6 +4,7 @@ from odoo.http import request
 from .utils import MobileApiError, check_version, get_record, mobile_route, require_access
 
 MAX_LIMIT = 200
+MAX_BULK = 50  # records approved by one `bulk_approve` call
 
 
 class MobileRecordController(http.Controller):
@@ -78,6 +79,19 @@ class MobileRecordController(http.Controller):
         if result.get('type') != 'wizard' and record.exists():
             result['record'] = self._public(service._mobile_spec(record))
         return result
+
+    @mobile_route('/mobile/api/v1/records/<string:service_key>/bulk_approve')
+    def records_bulk_approve(self, payload, service_key):
+        service = self._service(service_key)
+        capability = service._mobile_scope_capabilities.get('to_approve')
+        if not capability or not service._mobile_approve_buttons:
+            raise MobileApiError('bad_request', 'Nothing can be approved in bulk here.')
+        require_access(service._mobile_feature, capability)
+        ids = payload.get('ids')
+        if (not isinstance(ids, list) or not ids or len(ids) > MAX_BULK
+                or not all(isinstance(rec_id, int) and not isinstance(rec_id, bool) for rec_id in ids)):
+            raise MobileApiError('bad_request', f'ids must be a list of 1 to {MAX_BULK} record ids')
+        return service._mobile_bulk_approve(list(dict.fromkeys(ids)))
 
     @mobile_route('/mobile/api/v1/records/<string:service_key>/name_search')
     def records_name_search(self, payload, service_key):

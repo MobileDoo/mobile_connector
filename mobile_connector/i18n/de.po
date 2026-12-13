@@ -198,3 +198,138 @@ msgstr "Diese Art von nächstem Schritt ist hier nicht verfügbar."
 #, python-format
 msgid "Choose the date of the next step."
 msgstr "Wählen Sie das Datum des nächsten Schritts."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "Choose a note or a message."
+msgstr "Wählen Sie eine Notiz oder eine Nachricht."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "Write something or add a photo."
+msgstr "Schreiben Sie etwas oder fügen Sie ein Foto hinzu."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#, python-format
+msgid "The text is too long (%(max)s characters at most)."
+msgstr "Der Text ist zu lang (höchstens %(max)s Zeichen)."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "You cannot write on this record."
+msgstr "Sie dürfen auf diesem Datensatz nicht schreiben."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#, python-format
+msgid "Send %(max)s files at most at once."
+msgstr "Senden Sie höchstens %(max)s Dateien auf einmal."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "A file is empty."
+msgstr "Eine Datei ist leer."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "A file could not be read."
+msgstr "Eine Datei konnte nicht gelesen werden."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#, python-format
+msgid "A file is larger than %(size)s MB."
+msgstr "Eine Datei ist größer als %(size)s MB."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_share.py:0
+msgid "This document cannot be shared with a link."
+msgstr "Dieses Dokument kann nicht per Link geteilt werden."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_home_service.py:0
+msgid "Create in an Odoo menu"
+msgstr "In einem Odoo-Menü anlegen"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_menu_service.py:0
+msgid "Timesheet"
+msgstr "Zeiterfassung"
+
+#. module: mobile_connector
+#: model:ir.model.fields,field_description:mobile_connector.field_res_config_settings__mobile_pin_announcements
+msgid "Pin company announcements at the top"
+msgstr "Unternehmensmitteilungen oben anheften"
+
+#. module: mobile_connector
+#: model_terms:ir.ui.view,arch_db:mobile_connector.res_config_settings_view_form
+msgid "Company announcements stay at the top of the home screen, above everything else; off: they are a block like the others, placed by the role layouts and the user."
+msgstr "Unternehmensmitteilungen bleiben ganz oben auf dem Startbildschirm; aus: ein Block wie die anderen, platziert durch die Rollenlayouts und den Benutzer."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "This record has no field report."
+msgstr "Dieser Datensatz hat keinen Einsatzbericht."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "Choose photos before or after the work."
+msgstr "Wählen Sie Fotos vor oder nach der Arbeit."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "Take a photo first."
+msgstr "Machen Sie zuerst ein Foto."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#: model:mail.message.subtype,name:mobile_connector.mt_photos_before
+msgid "Photos before the work"
+msgstr "Fotos vor der Arbeit"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#: model:mail.message.subtype,name:mobile_connector.mt_photos_after
+msgid "Photos after the work"
+msgstr "Fotos nach der Arbeit"
+
+#. module: mobile_connector
+#: model:mail.message.subtype,name:mobile_connector.mt_signature
+msgid "Customer signature"
+msgstr "Kundenunterschrift"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "Write the name of the person who signs."
+msgstr "Geben Sie den Namen der unterzeichnenden Person ein."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#, python-format
+msgid "Work confirmed by %(name)s (signature attached)."
+msgstr "Arbeit bestätigt von %(name)s (Unterschrift angehängt)."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_form_spec.py:0
+msgid "The signature is empty."
+msgstr "Die Unterschrift ist leer."

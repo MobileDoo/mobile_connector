@@ -17,7 +17,9 @@
     "banner": "{{time}} に下書きを保存しました",
     "resume": "続ける",
     "remove": "下書きを削除",
-    "saved": "下書きを端末に保存しました"
+    "saved": "下書きを端末に保存しました",
+    "conflictTitle": "Odoo で変更されました",
+    "conflictMessage": "下書きの間に Odoo で変更されました：{{fields}}。これらは Odoo の値のままで、他に入力した内容は戻しました。"
   },
   "upload": {
     "sending": "送信中 {{percent}}%"
@@ -70,7 +72,18 @@
     "confirm": "確認",
     "computing": "計算中..."
   },
+  "bulk": {
+    "select": "複数を選択",
+    "selectAll": "すべて選択",
+    "approve": "承認 ({{count}})",
+    "approved": "{{count}} 件を承認しました",
+    "partial": "{{done}} 件を承認、{{failed}} 件は承認できません: {{error}}"
+  },
   "record": {
+    "otherActions": "その他の操作",
+    "fieldHelp": "この項目について",
+    "new": "新規作成：{{name}}",
+    "create": "作成",
     "unavailableTitle": "利用できません",
     "unavailableMessage": "このレコードは削除されたか、表示する権限がなくなりました。",
     "conflictTitle": "データが変更されました",
@@ -83,13 +96,18 @@
     "attached": "添付しました",
     "photoTaken": "写真を撮影しました（タップで撮り直し）",
     "recentMessages": "最近のメッセージ",
+    "yourTask": "ここでのあなたのタスク",
+    "toDecide": "判断材料",
     "cannotSave": "保存できません",
     "cannotRun": "操作を実行できません",
     "cannotAttach": "添付できません",
     "cannotUpdate": "更新できません",
     "moreLines": "表示されていない明細: {{count}}",
     "openFull": "フォーム全体 / 編集",
-    "readOnly": "このレコードは閲覧のみ可能で、変更はできません。"
+    "readOnly": "このレコードは閲覧のみ可能で、変更はできません。",
+    "addPhoto": "写真を撮る",
+    "scanCode": "コードをスキャン",
+    "moreOptionsCount": "その他の項目（未入力 {{count}} 件）"
   },
   "lines": {
     "add": "行を追加",
@@ -141,6 +159,11 @@
     "session_lost": "サーバーのセッションの有効期限が切れました。再度ログインしてください。"
   },
   "setup": {
+    "specifyDatabase": "データベースを選択",
+    "enterPassword": "パスワードを入力してください",
+    "enterUsername": "メールアドレスまたはログイン名を入力してください",
+    "hidePassword": "パスワードを隠す",
+    "showPassword": "パスワードを表示",
     "language": "言語",
     "serverInfo": "サーバー情報",
     "addServer": "サーバーを追加",
@@ -182,12 +205,15 @@
     "settings": "設定",
     "dashboard": "概要",
     "opportunities": "商談",
-    "payroll": "給与明細"
+    "payroll": "給与明細",
+    "workorders": "作業オーダー",
+    "tasks": "タスク"
   },
   "home": {
     "greeting": "こんにちは、{{name}} さん",
     "pending": "対応が必要なタスク：{{count}}",
     "nothingUrgent": "急ぎのタスクはありません",
+    "viewTasks": "タスクを見る",
     "overdue": "期限切れ：{{count}}",
     "noFeatureTitle": "利用できる機能がありません",
     "noFeatureDescription": "お使いのアカウントにはアプリの機能を利用する権限がないか、対応するモバイルモジュールがインストールされていません。管理者にお問い合わせください。",
@@ -199,7 +225,12 @@
       "hint": "≡ をドラッグして並べ替え、不要なものはオフにします。利用できるものだけが表示されます。",
       "drag": "ドラッグして並べ替え",
       "locked": "常に表示（会社の設定）",
-      "reset": "初期設定に戻す"
+      "reset": "初期設定に戻す",
+      "center": "中央ボタン",
+      "centerHint": "タブバー中央の丸いボタン。どの画面からもワンタップで使えます。よく使う操作を選んでください。",
+      "centerDefault": "既定（最初のクイックアクション）",
+      "centerAssistant": "アシスタントに聞く",
+      "centerNone": "中央ボタンなし"
     },
     "announcements": "お知らせ",
     "attendanceCard": "勤怠カード",
@@ -238,8 +269,14 @@
       "crmFollowup": "フォローアップ",
       "crmTeam": "チームのパイプライン",
       "payroll": "給与明細",
-      "payrollAll": "すべての給与明細"
-    }
+      "payrollAll": "すべての給与明細",
+      "workorders": "作業オーダー",
+      "tasks": "自分のタスク",
+      "dayPlan": "今日の予定"
+    },
+    "hello": "こんにちは 👋",
+    "showAllFeatures": "すべての機能を表示",
+    "showFewerFeatures": "機能を折りたたむ"
   },
   "settings": {
     "title": "設定",
@@ -286,7 +323,9 @@
       "minutes": "{{count}} 分",
       "hours": "{{count}} 時間",
       "yesterday": "昨日"
-    }
+    },
+    "direct": "ダイレクトメッセージとその他の通知",
+    "groupUnread": "未読 {{count}}"
   },
   "activities": {
     "title": "やること",
@@ -297,6 +336,8 @@
       "all": "すべて"
     },
     "empty": "やることはありません",
+    "waiting": "あなたの判断待ち",
+    "assigned": "あなたへの割り当て",
     "done": "完了",
     "markDoneTitle": "完了にする",
     "feedback": "フィードバック（任意）",
@@ -304,6 +345,7 @@
     "completed": "完了にしました"
   },
   "timeoff": {
+    "days_one": "{{count}}日",
     "title": "休暇",
     "fields": {
       "employee_id": "従業員",
@@ -359,6 +401,8 @@
     "cannotCheck": "打刻できません",
     "workingSince": "{{time}} から勤務中",
     "notCheckedIn": "未出勤",
+    "forgotTitle": "{{time}} から退勤していません",
+    "forgotHint": "今すぐ退勤し、上長に時間の修正を依頼してください。",
     "today": "本日：{{hours}}",
     "lastOut": " · {{time}} に退勤",
     "locating": "現在地を取得しています...",
@@ -484,15 +528,31 @@
       "to_approve": "購買の承認",
       "to_approveEmpty": "承認待ちの購買オーダはありません",
       "mine": "自分の購買オーダ",
-      "mineEmpty": "購買オーダはまだありません"
+      "mineEmpty": "購買オーダはまだありません",
+      "share": "仕入先に送る",
+      "stage": {
+        "quotations": "見積依頼",
+        "orders": "確定済み発注",
+        "all": "すべて"
+      }
     },
     "sale": {
       "title": "見積",
       "to_approve": "見積の確定",
       "to_approveEmpty": "確定待ちの見積はありません",
       "mine": "自分の見積",
-      "mineEmpty": "見積はまだありません"
-    }
+      "mineEmpty": "見積はまだありません",
+      "share": "顧客に送る",
+      "new": "新しい見積",
+      "newTitle": "見積",
+      "stage": {
+        "quotations": "見積",
+        "orders": "受注済み",
+        "all": "すべて"
+      }
+    },
+    "edit": "編集・製品を追加",
+    "total": "合計"
   },
   "employees": {
     "title": "社員名簿",
@@ -515,9 +575,13 @@
   "menus": {
     "title": "Odoo アプリ",
     "empty": "レコードはありません",
-    "appGone": "このアプリはお使いのアカウントでは利用できなくなりました"
+    "appGone": "このアプリはお使いのアカウントでは利用できなくなりました",
+    "emptyFiltered": "有効なフィルターに一致するレコードはありません",
+    "emptyFilteredHint": "Odoo がこの一覧にフィルターをかけています。外すとすべてのレコードが表示されます。",
+    "clearFilters": "フィルターを外す"
   },
   "offline": {
+    "stale": "サーバーに接続できません。この端末に保存したデータを表示中。タップして再試行。",
     "waiting": "ネットワーク待ち: {{count}}",
     "hint": "Odooが応答すると自動で送信されます。今すぐ試すにはタップしてください。",
     "sending": "送信中...",
@@ -607,6 +671,8 @@
   },
   "trips": {
     "title": "本日の配送",
+    "late": "遅延、予定日 {{date}}",
+    "lateSection": "予定日に未実施",
     "emptyTitle": "本日の配送はありません",
     "emptyDescription": "配車担当がOdooで配送を計画すると、ここに表示されます。",
     "states": {
@@ -780,5 +846,138 @@
     "earnings": "支給",
     "deductions": "控除",
     "other": "その他"
+  },
+  "thread": {
+    "title": "やり取り",
+    "note": "社内メモ",
+    "message": "メッセージを送信",
+    "internal": "社内",
+    "notePlaceholder": "同僚へのメモ… @ で名前を指定",
+    "messagePlaceholder": "フォロワーへのメッセージ…",
+    "emailed": "メールで送信されます: {{names}}",
+    "send": "送信",
+    "addPhoto": "写真を追加",
+    "removePhoto": "写真を削除",
+    "photo": "写真",
+    "empty": "まだやり取りはありません",
+    "emptyHint": "最初のメモを書くか、@ で同僚に質問するか、写真を送ってください。",
+    "readOnly": "このやり取りは閲覧のみ可能です。",
+    "openRecord": "レコードを開く",
+    "cannotSend": "送信できませんでした",
+    "cardEmpty": "まだやり取りはありません。ここで同僚に質問したりメモを残したりできます。",
+    "write": "メモを書く・返信する"
+  },
+  "workorders": {
+    "title": "作業オーダー",
+    "fallbackTitle": "作業オーダー",
+    "changed": "この作業オーダーは更新されました",
+    "scope": {
+      "todo": "未着手",
+      "mine": "自分が作業中"
+    },
+    "empty": "未着手の作業オーダーはありません",
+    "emptyMine": "開始した作業オーダーはありません",
+    "start": "開始",
+    "pause": "一時停止",
+    "finish": "完了",
+    "working": "作業中です",
+    "quantity": "残り {{qty}} {{uom}}",
+    "durations": "実績 {{spent}} / 予定 {{expected}}",
+    "minutes": "{{value}}分",
+    "hours": "{{value}}時間",
+    "hoursMinutes": "{{hours}}時間{{minutes}}分",
+    "fields": {
+      "product_id": "製品",
+      "qty_remaining": "残数量",
+      "workcenter_id": "作業区",
+      "production_id": "製造オーダー",
+      "duration_expected": "予定時間（分）",
+      "duration": "実績時間（分）"
+    }
+  },
+  "tasks": {
+    "title": "自分のタスク",
+    "fallbackTitle": "タスク",
+    "changed": "このタスクは更新されました",
+    "empty": "未完了のタスクはありません",
+    "deadline": "期限 {{date}}",
+    "start": "計測を開始",
+    "stop": "停止して記録",
+    "done": "完了",
+    "timing": "計測中: {{time}}",
+    "fields": {
+      "partner_id": "顧客",
+      "project_id": "プロジェクト",
+      "date_deadline": "期限",
+      "stage_id": "ステージ",
+      "description": "説明"
+    }
+  },
+  "customers": {
+    "title": "顧客",
+    "due": "未払い",
+    "overdue": "期限超過 {{amount}}（請求書 {{count}} 件、{{date}} から）",
+    "nothingOverdue": "期限超過の請求書はありません",
+    "limit": "与信限度 {{limit}}：{{percent}}% 使用",
+    "checkIn": "訪問をチェックイン",
+    "checkedIn": "場所付きで訪問を記録しました",
+    "checkedInNoPlace": "訪問を記録しました（位置なし）",
+    "call": "顧客に電話",
+    "lastVisit": "前回の訪問: {{when}} · {{by}}",
+    "newQuotation": "この顧客の見積を作成",
+    "orders": "最近の注文",
+    "queuedVisit": "{{name}} への訪問"
+  },
+  "report": {
+    "title": "作業報告",
+    "before": "作業前の写真",
+    "after": "作業後の写真",
+    "photos_one": "写真 {{count}} 枚",
+    "photos": "写真 {{count}} 枚",
+    "noPhoto": "写真はまだありません",
+    "shoot": "撮影",
+    "beforeSent": "作業前の写真を保存しました",
+    "afterSent": "作業後の写真を保存しました",
+    "signature": "顧客の署名",
+    "notSigned": "未署名",
+    "signedBy": "{{name}} が {{date}} に署名",
+    "sign": "顧客が署名",
+    "signAgain": "署名し直す",
+    "signTitle": "作業完了の確認",
+    "signer": "署名者の名前",
+    "signNotice": "署名と名前は記録の会話に保存され、事務所はすぐに Odoo で確認できます。",
+    "signedToast": "{{name}} の署名を保存しました"
+  },
+  "dayPlan": {
+    "title": "今日の予定",
+    "left": "残り {{count}}/{{total}} 件の顧客",
+    "allVisited": "{{count}} 件すべて訪問済み",
+    "route": "ルート案内",
+    "directions": "経路",
+    "late": "期限切れ",
+    "km": "{{km}} km",
+    "visited": "{{time}} に訪問",
+    "empty": "今日訪問する顧客はいません",
+    "emptyHint": "顧客を開いて「今日訪問」をタップするか、Odoo で顧客との予定を入れてください。",
+    "add": "今日訪問",
+    "added": "今日の予定に追加しました",
+    "here": "すぐ近く",
+    "drive": "車で {{minutes}} 分"
+  },
+  "quickOrder": {
+    "title": "クイック注文",
+    "chooseCustomer": "顧客を選択",
+    "searchCustomer": "顧客を検索…",
+    "searchProduct": "商品・コードを検索…",
+    "more": "1つ追加",
+    "less": "1つ減らす",
+    "empty": "+ をタップして商品を追加",
+    "summary_one": "{{count}} 品目・約 {{amount}}",
+    "summary": "{{count}} 品目・約 {{amount}}",
+    "send": "注文を送信",
+    "sent": "見積 {{name}} を作成・{{amount}}",
+    "queuedTitle_one": "{{name}} への見積（{{count}} 品目）",
+    "queuedTitle": "{{name}} への見積（{{count}} 品目）",
+    "open": "クイック注文"
   }
 }

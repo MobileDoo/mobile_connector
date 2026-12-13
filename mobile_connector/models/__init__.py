@@ -12,6 +12,7 @@ from . import mobile_home_item
 from . import mobile_home_layout
 from . import mobile_home_preference
 from . import mobile_home_service
+from . import mobile_industry_pack
 from . import mobile_form_spec
 from . import mobile_form_full
 from . import mobile_menu_service
@@ -24,3 +25,5 @@ from . import mobile_request_log
 from . import res_config_settings
 from . import res_users
 from . import res_company
+from . import mobile_thread_service
+from . import mobile_share

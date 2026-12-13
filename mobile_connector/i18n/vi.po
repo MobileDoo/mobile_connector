@@ -932,3 +932,155 @@ msgstr "Loại việc tiếp theo này không dùng được ở đây."
 #, python-format
 msgid "Choose the date of the next step."
 msgstr "Hãy chọn ngày của việc tiếp theo."
+
+#. module: mobile_connector
+#: model:ir.actions.server,name:mobile_connector.action_revoke_devices
+msgid "Revoke mobile devices"
+msgstr "Thu hồi thiết bị di động"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/res_users.py:0
+#, python-format
+msgid "Only user managers can revoke mobile devices."
+msgstr "Chỉ người quản lý người dùng mới thu hồi được thiết bị di động."
+
+#. module: mobile_connector
+#: model:ir.actions.server,name:mobile_connector.action_retry_push_messages
+msgid "Retry sending"
+msgstr "Gửi lại"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "Choose a note or a message."
+msgstr "Hãy chọn ghi chú hoặc tin nhắn."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "Write something or add a photo."
+msgstr "Hãy viết nội dung hoặc thêm ảnh."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#, python-format
+msgid "The text is too long (%(max)s characters at most)."
+msgstr "Nội dung quá dài (tối đa %(max)s ký tự)."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "You cannot write on this record."
+msgstr "Bạn không có quyền viết trên bản ghi này."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#, python-format
+msgid "Send %(max)s files at most at once."
+msgstr "Mỗi lần gửi tối đa %(max)s tệp."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "A file is empty."
+msgstr "Có một tệp bị trống."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "A file could not be read."
+msgstr "Không đọc được một tệp."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#, python-format
+msgid "A file is larger than %(size)s MB."
+msgstr "Có tệp lớn hơn %(size)s MB."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_share.py:0
+msgid "This document cannot be shared with a link."
+msgstr "Tài liệu này không chia sẻ bằng đường link được."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_home_service.py:0
+msgid "Create in an Odoo menu"
+msgstr "Tạo mới trong một menu Odoo"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_menu_service.py:0
+msgid "Timesheet"
+msgstr "Bảng chấm công"
+
+#. module: mobile_connector
+#: model:ir.model.fields,field_description:mobile_connector.field_res_config_settings__mobile_pin_announcements
+msgid "Pin company announcements at the top"
+msgstr "Ghim thông báo công ty ở đầu trang chủ"
+
+#. module: mobile_connector
+#: model_terms:ir.ui.view,arch_db:mobile_connector.res_config_settings_view_form
+msgid "Company announcements stay at the top of the home screen, above everything else; off: they are a block like the others, placed by the role layouts and the user."
+msgstr "Thông báo công ty luôn ở đầu trang chủ, trên mọi khối khác; tắt: thông báo là một khối như các khối khác, vị trí theo bố cục vai trò và người dùng."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "This record has no field report."
+msgstr "Bản ghi này không có biên bản hiện trường."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "Choose photos before or after the work."
+msgstr "Chọn ảnh trước hoặc sau khi làm."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "Take a photo first."
+msgstr "Hãy chụp ảnh trước."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#: model:mail.message.subtype,name:mobile_connector.mt_photos_before
+msgid "Photos before the work"
+msgstr "Ảnh trước khi làm"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#: model:mail.message.subtype,name:mobile_connector.mt_photos_after
+msgid "Photos after the work"
+msgstr "Ảnh sau khi làm"
+
+#. module: mobile_connector
+#: model:mail.message.subtype,name:mobile_connector.mt_signature
+msgid "Customer signature"
+msgstr "Chữ ký khách hàng"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "Write the name of the person who signs."
+msgstr "Nhập tên người ký."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#, python-format
+msgid "Work confirmed by %(name)s (signature attached)."
+msgstr "%(name)s đã ký xác nhận công việc (chữ ký đính kèm)."
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_form_spec.py:0
+msgid "The signature is empty."
+msgstr "Chữ ký đang trống."
