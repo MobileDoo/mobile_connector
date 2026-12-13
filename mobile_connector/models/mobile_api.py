@@ -13,7 +13,7 @@ from odoo.fields import Domain
 from odoo.tools import SQL
 
 # Bump the minor version for backwards-compatible additions, the major one for breaking changes.
-API_VERSION = '1.19'
+API_VERSION = '1.28'
 DEFAULT_POLL_INTERVAL = 20
 # App UI strings per Odoo language code: app_i18n/fr_FR.json, app_i18n/ja_JP.json...
 APP_I18N_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'app_i18n')

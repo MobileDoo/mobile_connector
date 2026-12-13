@@ -62,3 +62,20 @@ class MobileImageController(http.Controller):
             return request.not_found()
         stream = request.env['ir.binary']._get_image_stream_from(company, 'mobile_logo')
         return stream.get_response(max_age=86400 * 30, immutable=bool(request.httprequest.args.get('v')))
+
+    @http.route('/mobile/api/v1/attachment/<int:attachment_id>/image', type='http', auth='mobile', methods=['GET'],
+                csrf=False, save_session=False)
+    def attachment_image(self, attachment_id, size=None, **_kwargs):
+        """A picture sent in a conversation (API 1.25), with the access rights of the web (Odoo checks the document
+        it belongs to). `size`: the longest side in pixels (thumbnails), the original otherwise. 404 for anything
+        that is not a picture."""
+        try:
+            attachment = request.env['ir.binary']._find_record(res_model='ir.attachment', res_id=attachment_id)
+            if not (attachment.mimetype or '').startswith('image/') or attachment.mimetype == 'image/svg+xml':
+                return request.not_found()
+            side = min(max(int(size), 64), 1600) if size and str(size).isdigit() else 0
+            stream = request.env['ir.binary']._get_image_stream_from(attachment, 'raw', width=side, height=side)
+        except (AccessError, MissingError, ValueError):
+            return request.not_found()
+        # An attachment never changes: cached for long.
+        return stream.get_response(max_age=86400 * 30, immutable=True)

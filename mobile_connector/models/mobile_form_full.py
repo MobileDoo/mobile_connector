@@ -28,6 +28,12 @@ MAX_STAGES = 30
 FALSE_VALUES = ('0', 'false', 'False')
 
 
+# What people of the trade fill in first on a new record, besides its mandatory fields (API 1.26).
+NEW_PRIMARY = {
+    'maintenance.request': ['equipment_id'],
+    'project.task': ['project_id', 'user_ids', 'date_deadline'],
+}
+
 class _Parent:
     """`parent` in the modifiers of a line: the record's values as attributes (parent.state...)."""
 
@@ -49,6 +55,8 @@ class MobileFormSpec(models.AbstractModel):
     @api.model
     def _line_views(self, model_name, view_id=None):
         """{field: {'columns', 'buttons', 'editable', 'create', 'delete'}} from the list sub-views of the form."""
+        if view_id is None:
+            view_id = self._menu_form_view(model_name)
         arch = etree.fromstring(self.env[model_name].get_view(view_id=view_id, view_type='form')['arch'])
         result = {}
         for node in arch.iter('field'):
@@ -176,7 +184,9 @@ class MobileFormSpec(models.AbstractModel):
     def _statusbar_spec(self, record, parsed, spec, ctx):
         """The header's statusbar: choices in order and whether the user may click them."""
         for fname, nodes in parsed['fields'].items():
-            node = next((n for n in nodes if n.get('widget') == 'statusbar'), None)
+            # A form may hold two stage bars, one for each case (a task with a project, a task without): the one the view shows.
+            node = next((n for n in nodes if n.get('widget') in ('statusbar', 'statusbar_duration')
+                         and not self._eval_bool(n.get('invisible'), ctx, False)), None)
             if not node or fname not in record._fields:
                 continue
             field = record._fields[fname]
@@ -191,7 +201,9 @@ class MobileFormSpec(models.AbstractModel):
                 value = current or False
             elif field.type == 'many2one':
                 Stage = self.env[field.comodel_name]
-                domain = self._eval(node['domain'], ctx, default=[]) if node.get('domain') else []
+                # The stages offered are those of the field's own domain too (a task: the stages of its project).
+                source = node.get('domain') or (field.domain if isinstance(field.domain, str) else None)
+                domain = self._eval(source, ctx, default=[]) if source else []
                 stages = Stage.search(domain or [], limit=MAX_STAGES)
                 fold = options.get('fold_field')
                 if fold and fold in Stage._fields:
@@ -214,7 +226,8 @@ class MobileRecordViewer(models.AbstractModel):
         engine = self.env['mobile.form.spec']
         parsed = engine._parse_view(model_name)
         model_fields = self.env[model_name]._fields
-        arch = etree.fromstring(self.env[model_name].get_view(view_type='form')['arch'])
+        arch = etree.fromstring(self.env[model_name].get_view(
+            view_id=engine._menu_form_view(model_name), view_type='form')['arch'])
         # Counters of smart buttons (related lists) are not fields of the record to show.
         in_buttons = {n.get('name') for n in arch.xpath('//button//field | //div[@name="button_box"]//field')}
         elsewhere = {n.get('name') for n in arch.iter('field')
@@ -242,49 +255,125 @@ class MobileRecordViewer(models.AbstractModel):
             return False
 
     @api.model
-    def _mobile_full_spec(self, record, values=None):
+    def _mobile_full_spec(self, record, values=None, model=None):
+        """The editable form of a record, or of a record not created yet (`record` empty, `model` given)."""
         engine = self.env['mobile.form.spec']
-        names = self._full_field_names(record._name)
-        spec = engine._build_spec(record._name, record=record, values=values, field_names=names)
+        model = record._name if record else model
+        names = self._full_field_names(model)
+        spec = engine._build_spec(model, record=record or None, values=values, field_names=names)
         # Rich text as plain text: the app edits text, not HTML (converted back on save).
         for name, meta in spec['fields'].items():
             if meta['type'] == 'html' and isinstance(spec['values'].get(name), str):
                 spec['values'][name] = html2plaintext(spec['values'][name] or '')
         parsed, ctx = spec['_parsed'], spec['_ctx']
-        line_views = engine._line_views(record._name)
+        line_views = engine._line_views(model)
         spec['lines'] = {}
         parent_ctx = {k: v for k, v in ctx.items() if k in spec['_descs']}
         spec['_parent_ctx'] = parent_ctx
         spec['_line_views'] = line_views
         for name, meta in spec['fields'].items():
-            if meta['type'] == 'one2many' and name in line_views and not meta.get('invisible'):
+            if record and meta['type'] == 'one2many' and name in line_views and not meta.get('invisible'):
                 # The engine shows one2many fields read-only in record services: here, the view's own rule.
                 state = engine._field_state(spec['_descs'][name], parsed['fields'].get(name, []), ctx)
                 spec['lines'][name] = engine._lines_spec(record, name, line_views[name], parent_ctx,
                                                          dict(meta, readonly=state['readonly']))
-        spec['statusbar'] = engine._statusbar_spec(record, parsed, spec, ctx)
-        spec['editable'] = self._can_write(record)
-        IrModel = self.env['ir.model'].sudo()
-        spec['model_name'] = IrModel._get(record._name).name
-        state = record._fields.get('state')
+        if record:
+            spec['statusbar'] = engine._statusbar_spec(record, parsed, spec, ctx)
+            spec['editable'] = self._can_write(record)
+        else:  # nothing to move through stages or to attach to before it exists
+            spec['statusbar'] = None
+            spec['editable'] = True
+            spec['buttons'] = []
+        spec['model_name'] = self.env['mobile.menu.service'].sudo()._record_label(model, self.env.context)
+        state = self.env[model]._fields.get('state')
         spec['state_selection'] = [list(s) for s in state._description_selection(self.env)] \
             if state and state.type == 'selection' else []
-        spec['attachments'] = self.env['mobile.record.service']._attachments(record)
+        spec['attachments'] = self.env['mobile.record.service']._attachments(record) if record else []
         spec['full'] = True
         return spec
 
     @api.model
-    def _html_in(self, record, values):
+    def _html_in(self, record, values, model=None):
         """Plain text from the app -> HTML; unchanged text keeps the record's own formatting."""
         values = dict(values or {})
+        fields_of = record._fields if record else self.env[model]._fields
         for name, value in list(values.items()):
-            field = record._fields.get(name)
+            field = fields_of.get(name)
             if field and field.type == 'html' and isinstance(value, str):
-                if value.strip() == html2plaintext(record[name] or '').strip():
+                if record and value.strip() == html2plaintext(record[name] or '').strip():
                     values.pop(name)
                 else:
                     values[name] = plaintext2html(value)
         return values
+
+    # ------------------------------------------------------------------
+    # A record that does not exist yet (API 1.21): any model the user may create, with their own rights
+    # ------------------------------------------------------------------
+
+    @api.model
+    def _new_context(self, model, context):
+        """Only `default_*` keys of what the app sends (the defaults of the menu the record is created from)."""
+        if model not in self.env or not self._can_create(model):
+            raise UserError(_('You cannot create this kind of record.'))
+        clean = {k: v for k, v in (context or {}).items() if isinstance(k, str) and k.startswith('default_')}
+        return self.with_context(**clean)
+
+    @api.model
+    def _can_create(self, model):
+        Model = self.env[model]
+        if Model._abstract or Model._transient:
+            return False
+        if hasattr(Model, 'has_access'):
+            return Model.has_access('create')
+        return Model.check_access_rights('create', raise_exception=False)
+
+    @api.model
+    def _mobile_full_new(self, model, context=None, values=None):
+        """The empty form with the defaults of the model (and of the menu's context, onchange included)."""
+        service = self._new_context(model, context)
+        engine = service.env['mobile.form.spec']
+        names = service._full_field_names(model)
+        defaults, warning = engine._onchange(model, None, values or {}, None, names)
+        spec = service._mobile_full_spec(None, defaults, model=model)
+        spec['warning'] = warning
+        spec['primary'] = service._new_primary(model, spec)
+        return spec
+
+    @api.model
+    def _new_primary(self, model, spec):
+        """Fields to ask first besides the mandatory ones (API 1.26): those of *Settings › Mobile App › Extra Fields*,
+        else what people of the trade fill in (the machine of a maintenance request)."""
+        configured = [c['name'] for c in sorted(self.env['mobile.field.config']._get_extra_fields(model, 'form'),
+                                                key=lambda c: c['sequence'])]
+        names = configured or NEW_PRIMARY.get(model, [])
+        return [name for name in names if name in spec['fields'] and not spec['fields'][name].get('invisible')]
+
+    @api.model
+    def _mobile_full_new_onchange(self, model, values, changed, context=None):
+        service = self._new_context(model, context)
+        engine = service.env['mobile.form.spec']
+        names = service._full_field_names(model)
+        new_values, warning = engine._onchange(model, None, service._html_in(None, values, model), changed, names)
+        spec = service._mobile_full_spec(None, new_values, model=model)
+        spec['warning'] = warning
+        return spec
+
+    @api.model
+    def _mobile_full_create(self, model, values, context=None, files=None):
+        """Create the record and return its full form (the app then opens it). `files` (API 1.26): photos taken with
+        it (a broken machine), posted in its conversation, or attached when the model has none."""
+        service = self._new_context(model, context)
+        engine = service.env['mobile.form.spec']
+        names = service._full_field_names(model)
+        attachments = self.env['mobile.thread.service']._files(files)
+        with service._written(model):
+            record = engine._save(model, record=None, values=service._html_in(None, values, model), field_names=names)
+            if attachments and hasattr(record, 'message_post'):
+                record.message_post(attachments=attachments, message_type='comment', subtype_xmlid='mail.mt_note')
+            elif attachments:
+                self.env['ir.attachment'].create([{'name': name, 'raw': raw, 'res_model': model, 'res_id': record.id}
+                                                  for name, raw in attachments])
+        return service._mobile_full_spec(record)
 
     @api.model
     def _mobile_full_onchange(self, record, values, changed):
@@ -435,7 +524,7 @@ class MobileRecordViewer(models.AbstractModel):
         domain = engine._eval(domain_expr, ctx, default=[]) if isinstance(domain_expr, str) else domain_expr
         context = engine._eval(context_expr, ctx, default={}) if isinstance(context_expr, str) else context_expr
         comodel = self.env[desc['relation']].with_context(**dict(context or {}))
-        return [[rec_id, name] for rec_id, name in comodel.name_search(query or '', list(domain or []), limit=limit)]
+        return engine._name_search_or_code(comodel, query, list(domain or []), limit)
 
     @api.model
     def _mobile_line_delete(self, record, fname, line_id):

@@ -8,3 +8,4 @@ access_mobile_announcement_system,mobile.announcement system,mobile.announcement
 access_mobile_home_item_system,mobile.home.item system,mobile.home.item,base.group_system,crud,
 access_mobile_field_config_system,mobile.field.config system,mobile.field.config,base.group_system,crud,
 access_mobile_request_log_system,mobile.request.log system,mobile.request.log,base.group_system,rd,
+access_mobile_industry_pack_system,mobile.industry.pack system,mobile.industry.pack,base.group_system,crud,

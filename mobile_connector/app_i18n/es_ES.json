@@ -17,7 +17,9 @@
     "banner": "Borrador guardado a las {{time}}",
     "resume": "Continuar",
     "remove": "Eliminar el borrador",
-    "saved": "Borrador guardado en el teléfono"
+    "saved": "Borrador guardado en el teléfono",
+    "conflictTitle": "Cambiado en Odoo",
+    "conflictMessage": "Mientras su borrador esperaba, Odoo cambió: {{fields}}. Estos conservan el valor de Odoo; todo lo demás que escribió ha vuelto."
   },
   "upload": {
     "sending": "Enviando {{percent}} %"
@@ -70,7 +72,18 @@
     "confirm": "Confirmar",
     "computing": "calculando..."
   },
+  "bulk": {
+    "select": "Seleccionar varios",
+    "selectAll": "Seleccionar todo",
+    "approve": "Aprobar ({{count}})",
+    "approved": "{{count}} aprobados",
+    "partial": "{{done}} aprobados, {{failed}} no: {{error}}"
+  },
   "record": {
+    "otherActions": "Otras acciones",
+    "fieldHelp": "¿Para qué sirve este campo?",
+    "new": "Nuevo: {{name}}",
+    "create": "Crear",
     "unavailableTitle": "Ya no está disponible",
     "unavailableMessage": "Este registro se eliminó o ya no puede verlo.",
     "conflictTitle": "Los datos han cambiado",
@@ -83,13 +96,18 @@
     "attached": "Adjuntado",
     "photoTaken": "Foto tomada (toque para repetirla)",
     "recentMessages": "Mensajes recientes",
+    "yourTask": "Su tarea aquí",
+    "toDecide": "Para decidir",
     "cannotSave": "No se puede guardar",
     "cannotRun": "No se puede realizar la acción",
     "cannotAttach": "No se puede adjuntar",
     "cannotUpdate": "No se puede actualizar",
     "moreLines": "Líneas no mostradas: {{count}}",
     "openFull": "Formulario completo / editar",
-    "readOnly": "Puede ver este registro, pero no modificarlo."
+    "readOnly": "Puede ver este registro, pero no modificarlo.",
+    "addPhoto": "Tomar una foto",
+    "scanCode": "Escanear un código",
+    "moreOptionsCount": "Más opciones ({{count}} campos vacíos)"
   },
   "lines": {
     "add": "Añadir una línea",
@@ -141,6 +159,11 @@
     "session_lost": "La sesión en el servidor ha caducado. Vuelva a iniciar sesión."
   },
   "setup": {
+    "specifyDatabase": "Elegir una base de datos",
+    "enterPassword": "Introduzca su contraseña",
+    "enterUsername": "Introduzca su correo o usuario",
+    "hidePassword": "Ocultar contraseña",
+    "showPassword": "Mostrar contraseña",
     "language": "Idioma",
     "serverInfo": "Información del servidor",
     "addServer": "Añadir un servidor",
@@ -182,12 +205,15 @@
     "settings": "Ajustes",
     "dashboard": "Resumen",
     "opportunities": "Oportunidades",
-    "payroll": "Nóminas"
+    "payroll": "Nóminas",
+    "workorders": "Órdenes de trabajo",
+    "tasks": "Tareas"
   },
   "home": {
     "greeting": "Hola, {{name}}",
     "pending": "Tareas pendientes: {{count}}",
     "nothingUrgent": "Nada urgente pendiente",
+    "viewTasks": "Ver tareas",
     "overdue": "Vencidas: {{count}}",
     "noFeatureTitle": "Aún no hay funciones",
     "noFeatureDescription": "Su cuenta no tiene acceso a ninguna función de la aplicación, o el módulo móvil correspondiente no está instalado. Contacte con su administrador.",
@@ -199,7 +225,12 @@
       "hint": "Arrastre ≡ para reordenar y desactive lo que no necesite. Solo se muestra lo que puede usar.",
       "drag": "Arrastrar para reordenar",
       "locked": "Siempre visible (definido por su empresa)",
-      "reset": "Restaurar valores predeterminados"
+      "reset": "Restaurar valores predeterminados",
+      "center": "Botón central",
+      "centerHint": "El botón redondo en el centro de la barra de pestañas, a un toque desde cualquier pantalla. Elija lo que más hace.",
+      "centerDefault": "Predeterminado (primera acción rápida)",
+      "centerAssistant": "Preguntar al asistente",
+      "centerNone": "Sin botón central"
     },
     "announcements": "Anuncios",
     "attendanceCard": "Tarjeta de fichaje",
@@ -238,8 +269,14 @@
       "crmFollowup": "Seguimiento",
       "crmTeam": "Pipeline del equipo",
       "payroll": "Nóminas",
-      "payrollAll": "Todas las nóminas"
-    }
+      "payrollAll": "Todas las nóminas",
+      "workorders": "Órdenes de trabajo",
+      "tasks": "Mis tareas",
+      "dayPlan": "Plan de hoy"
+    },
+    "hello": "Hola 👋",
+    "showAllFeatures": "Mostrar todas las funciones",
+    "showFewerFeatures": "Mostrar menos funciones"
   },
   "settings": {
     "title": "Ajustes",
@@ -286,7 +323,9 @@
       "minutes": "{{count}} min",
       "hours": "{{count}} h",
       "yesterday": "Ayer"
-    }
+    },
+    "direct": "Mensajes directos y otros avisos",
+    "groupUnread": "{{count}} sin leer"
   },
   "activities": {
     "title": "Pendientes",
@@ -297,6 +336,8 @@
       "all": "Todas"
     },
     "empty": "Nada pendiente",
+    "waiting": "Pendiente de su decisión",
+    "assigned": "Asignado a usted",
     "done": "Hecho",
     "markDoneTitle": "Marcar como hecha",
     "feedback": "Comentario (opcional)",
@@ -304,6 +345,7 @@
     "completed": "Marcada como hecha"
   },
   "timeoff": {
+    "days_one": "{{count}} día",
     "title": "Ausencias",
     "fields": {
       "employee_id": "Empleado",
@@ -359,6 +401,8 @@
     "cannotCheck": "No se puede fichar",
     "workingSince": "Trabajando desde las {{time}}",
     "notCheckedIn": "Sin fichar",
+    "forgotTitle": "Sin fichar la salida desde {{time}}",
+    "forgotHint": "Fiche la salida ahora y pida a su responsable que corrija las horas.",
     "today": "Hoy: {{hours}}",
     "lastOut": " · salida a las {{time}}",
     "locating": "Obteniendo su posición...",
@@ -484,15 +528,31 @@
       "to_approve": "Aprobar compras",
       "to_approveEmpty": "Ningún pedido de compra pendiente de aprobación",
       "mine": "Mis pedidos de compra",
-      "mineEmpty": "Aún no tiene pedidos de compra"
+      "mineEmpty": "Aún no tiene pedidos de compra",
+      "share": "Enviar al proveedor",
+      "stage": {
+        "quotations": "Solicitudes de presupuesto",
+        "orders": "Pedidos confirmados",
+        "all": "Todos"
+      }
     },
     "sale": {
       "title": "Presupuesto",
       "to_approve": "Confirmar presupuestos",
       "to_approveEmpty": "Ningún presupuesto pendiente de confirmación",
       "mine": "Mis presupuestos",
-      "mineEmpty": "Aún no tiene presupuestos"
-    }
+      "mineEmpty": "Aún no tiene presupuestos",
+      "share": "Enviar al cliente",
+      "new": "Nuevo presupuesto",
+      "newTitle": "presupuesto",
+      "stage": {
+        "quotations": "Presupuestos",
+        "orders": "Pedidos ganados",
+        "all": "Todos"
+      }
+    },
+    "edit": "Editar / añadir productos",
+    "total": "Total"
   },
   "employees": {
     "title": "Directorio",
@@ -515,9 +575,13 @@
   "menus": {
     "title": "Aplicaciones de Odoo",
     "empty": "Sin registros",
-    "appGone": "Esta aplicación ya no está disponible para su cuenta"
+    "appGone": "Esta aplicación ya no está disponible para su cuenta",
+    "emptyFiltered": "No hay registros con los filtros activos",
+    "emptyFilteredHint": "Odoo aplica filtros a esta lista. Quítelos para ver todos los registros.",
+    "clearFilters": "Quitar filtros"
   },
   "offline": {
+    "stale": "No se puede conectar con el servidor: datos guardados en este teléfono. Toque para reintentar.",
     "waiting": "Esperando la red: {{count}}",
     "hint": "Se envía solo cuando Odoo responda. Toque para intentarlo ahora.",
     "sending": "Enviando...",
@@ -607,6 +671,8 @@
   },
   "trips": {
     "title": "Viajes de hoy",
+    "late": "Con retraso, previsto {{date}}",
+    "lateSection": "No hechos en su día",
     "emptyTitle": "Hoy no hay viajes",
     "emptyDescription": "Los despachadores planifican los viajes en Odoo; aparecen aquí.",
     "states": {
@@ -780,5 +846,138 @@
     "earnings": "Ingresos",
     "deductions": "Deducciones",
     "other": "Otros"
+  },
+  "thread": {
+    "title": "Conversación",
+    "note": "Nota interna",
+    "message": "Enviar mensaje",
+    "internal": "Interna",
+    "notePlaceholder": "Nota para compañeros… escriba @ para mencionar",
+    "messagePlaceholder": "Mensaje a los seguidores…",
+    "emailed": "Se enviará por correo a: {{names}}",
+    "send": "Enviar",
+    "addPhoto": "Añadir una foto",
+    "removePhoto": "Quitar la foto",
+    "photo": "Foto",
+    "empty": "Aún no hay conversación",
+    "emptyHint": "Escriba la primera nota, escriba @ para preguntar a un compañero o envíe una foto.",
+    "readOnly": "Solo puede leer esta conversación.",
+    "openRecord": "Abrir el registro",
+    "cannotSend": "No enviado",
+    "cardEmpty": "Aún no hay conversación. Pregunte a un compañero o deje una nota aquí mismo.",
+    "write": "Escribir una nota o responder"
+  },
+  "workorders": {
+    "title": "Órdenes de trabajo",
+    "fallbackTitle": "Orden de trabajo",
+    "changed": "Esta orden de trabajo se acaba de actualizar",
+    "scope": {
+      "todo": "Por hacer",
+      "mine": "En los que trabajo"
+    },
+    "empty": "No hay órdenes de trabajo por hacer",
+    "emptyMine": "No ha iniciado ninguna orden de trabajo",
+    "start": "Iniciar",
+    "pause": "Pausar",
+    "finish": "Hecho",
+    "working": "Está trabajando en ella",
+    "quantity": "Quedan {{qty}} {{uom}}",
+    "durations": "Dedicado {{spent}} / previsto {{expected}}",
+    "minutes": "{{value}} min",
+    "hours": "{{value}} h",
+    "hoursMinutes": "{{hours}} h {{minutes}} min",
+    "fields": {
+      "product_id": "Producto",
+      "qty_remaining": "Cantidad restante",
+      "workcenter_id": "Centro de trabajo",
+      "production_id": "Orden de fabricación",
+      "duration_expected": "Duración prevista (min)",
+      "duration": "Tiempo dedicado (min)"
+    }
+  },
+  "tasks": {
+    "title": "Mis tareas",
+    "fallbackTitle": "Tarea",
+    "changed": "Esta tarea se acaba de actualizar",
+    "empty": "No tiene tareas abiertas",
+    "deadline": "Vence {{date}}",
+    "start": "Iniciar el tiempo",
+    "stop": "Parar y registrar",
+    "done": "Hecho",
+    "timing": "En curso: {{time}}",
+    "fields": {
+      "partner_id": "Cliente",
+      "project_id": "Proyecto",
+      "date_deadline": "Fecha límite",
+      "stage_id": "Etapa",
+      "description": "Descripción"
+    }
+  },
+  "customers": {
+    "title": "Cliente",
+    "due": "Debe",
+    "overdue": "Vencido {{amount}} ({{count}} facturas, desde {{date}})",
+    "nothingOverdue": "Ninguna factura vencida",
+    "limit": "Límite de crédito {{limit}}: {{percent}} % usado",
+    "checkIn": "Registrar la visita",
+    "checkedIn": "Visita registrada con el lugar",
+    "checkedInNoPlace": "Visita registrada (sin ubicación)",
+    "call": "Llamar al cliente",
+    "lastVisit": "Última visita: {{when}} · {{by}}",
+    "newQuotation": "Nuevo presupuesto para este cliente",
+    "orders": "Pedidos recientes",
+    "queuedVisit": "Visita a {{name}}"
+  },
+  "report": {
+    "title": "Informe de trabajo",
+    "before": "Fotos antes del trabajo",
+    "after": "Fotos después del trabajo",
+    "photos_one": "{{count}} foto",
+    "photos": "{{count}} fotos",
+    "noPhoto": "Aún sin fotos",
+    "shoot": "Tomar",
+    "beforeSent": "Foto de antes guardada",
+    "afterSent": "Foto de después guardada",
+    "signature": "Firma del cliente",
+    "notSigned": "Aún sin firmar",
+    "signedBy": "Firmado por {{name}} el {{date}}",
+    "sign": "El cliente firma",
+    "signAgain": "Firmar de nuevo",
+    "signTitle": "Confirmar el trabajo realizado",
+    "signer": "Nombre de quien firma",
+    "signNotice": "La firma y el nombre van a la conversación del registro: la oficina los ve en Odoo al instante.",
+    "signedToast": "Firma de {{name}} guardada"
+  },
+  "dayPlan": {
+    "title": "Plan de hoy",
+    "left": "Quedan {{count}} de {{total}} clientes por ver",
+    "allVisited": "Los {{count}} clientes vistos",
+    "route": "Ruta del día",
+    "directions": "Cómo llegar",
+    "late": "atrasado",
+    "km": "{{km}} km",
+    "visited": "Visto a las {{time}}",
+    "empty": "Ningún cliente que ver hoy",
+    "emptyHint": "Abra un cliente y toque «Visitar hoy», o programe una reunión con un cliente en Odoo.",
+    "add": "Visitar hoy",
+    "added": "Añadido al plan de hoy",
+    "here": "Aquí mismo",
+    "drive": "{{minutes}} min en coche"
+  },
+  "quickOrder": {
+    "title": "Pedido rápido",
+    "chooseCustomer": "Elija el cliente",
+    "searchCustomer": "Buscar un cliente…",
+    "searchProduct": "Buscar un producto, un código…",
+    "more": "Uno más",
+    "less": "Uno menos",
+    "empty": "Toque + para añadir productos",
+    "summary_one": "{{count}} producto · aprox. {{amount}}",
+    "summary": "{{count}} productos · aprox. {{amount}}",
+    "send": "Enviar el pedido",
+    "sent": "Presupuesto {{name}} creado · {{amount}}",
+    "queuedTitle_one": "Presupuesto para {{name}} ({{count}} producto)",
+    "queuedTitle": "Presupuesto para {{name}} ({{count}} productos)",
+    "open": "Pedido rápido"
   }
 }

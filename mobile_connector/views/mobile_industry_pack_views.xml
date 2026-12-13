@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mobile_industry_pack_view_form" model="ir.ui.view">
+        <field name="name">mobile.industry.pack.form</field>
+        <field name="model">mobile.industry.pack</field>
+        <field name="arch" type="xml">
+            <form string="Industry Pack">
+                <group>
+                    <field name="industry" widget="radio"/>
+                    <field name="note" readonly="1" nolabel="1" colspan="2"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply" class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="mobile_industry_pack_action" model="ir.actions.act_window">
+        <field name="name">Industry Packs</field>
+        <field name="res_model">mobile.industry.pack</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

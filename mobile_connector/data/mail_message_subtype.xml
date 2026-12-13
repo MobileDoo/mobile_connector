@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The field report taken on the phone (API 1.27): internal notes of their own kind, found again by the app. -->
+    <record id="mt_photos_before" model="mail.message.subtype">
+        <field name="name">Photos before the work</field>
+        <field name="internal" eval="True"/>
+        <field name="default" eval="False"/>
+        <field name="hidden" eval="True"/>
+        <field name="sequence">98</field>
+    </record>
+    <record id="mt_photos_after" model="mail.message.subtype">
+        <field name="name">Photos after the work</field>
+        <field name="internal" eval="True"/>
+        <field name="default" eval="False"/>
+        <field name="hidden" eval="True"/>
+        <field name="sequence">98</field>
+    </record>
+    <record id="mt_signature" model="mail.message.subtype">
+        <field name="name">Customer signature</field>
+        <field name="internal" eval="True"/>
+        <field name="default" eval="False"/>
+        <field name="hidden" eval="True"/>
+        <field name="sequence">98</field>
+    </record>
+</odoo>

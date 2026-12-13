@@ -1,5 +1,6 @@
 from odoo import models
-from odoo.tools import html2plaintext
+
+from .mobile_thread_service import message_text
 
 
 class MailThread(models.AbstractModel):
@@ -19,7 +20,7 @@ class MailThread(models.AbstractModel):
             return
         message = message.sudo()
         title = message.author_id.name or message.record_name or message.subject or ''
-        body = html2plaintext(message.body or '').strip() or message.subtype_id.name or ''
+        body = message_text(message.body) or message.subtype_id.name or ''
         if message.record_name and message.record_name != title:
             body = f'{message.record_name}: {body}' if body else message.record_name
         self.env['mobile.push.message']._enqueue(users, title, body[:500], {

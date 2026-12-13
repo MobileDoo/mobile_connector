@@ -1,6 +1,6 @@
 # Mobile Connector
 
-![Odoo 20.0](https://img.shields.io/badge/Odoo-20.0-714B67) ![License LGPL-3](https://img.shields.io/badge/license-LGPL--3-blue) ![Version 20.0.1.21.0](https://img.shields.io/badge/version-20.0.1.21.0-informational)
+![Odoo 20.0](https://img.shields.io/badge/Odoo-20.0-714B67) ![License LGPL-3](https://img.shields.io/badge/license-LGPL--3-blue) ![Version 20.0.1.30.1](https://img.shields.io/badge/version-20.0.1.30.1-informational)
 
 > Stable REST-like API, device tokens, form spec engine and push notifications for the MobileDoo app.
 
@@ -9,7 +9,7 @@ Odoo 20 addon of [MobileDoo](https://github.com/MobileDoo) (`mobile_connector`).
 ## Overview
 
 `mobile_connector` is the server side of [MobileDoo](https://github.com/MobileDoo). It exposes one **stable, versioned HTTP API**
-(`/mobile/api/v1`, currently API **1.19**) between the mobile app and Odoo, so the app never touches the ORM and the
+(`/mobile/api/v1`, currently API **1.28**) between the mobile app and Odoo, so the app never touches the ORM and the
 same app talks to Odoo 17, 18, 19 and 20. Differences between Odoo releases are absorbed here, one branch per release.
 
 The addon is a framework as much as a feature: it provides authentication, a server-side form engine, generic record services,

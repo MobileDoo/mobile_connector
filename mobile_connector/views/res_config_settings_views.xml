@@ -30,6 +30,9 @@
                         </setting>
                     </block>
                     <block title="Features" name="mobile_feature_settings">
+                        <setting help="Company announcements stay at the top of the home screen, above everything else; off: they are a block like the others, placed by the role layouts and the user.">
+                            <field name="mobile_pin_announcements"/>
+                        </setting>
                         <setting help="Show the user's Odoo apps and menus in the app (any module, including custom ones). Records open read-only with their action buttons; hide a menu with &quot;Hide in Mobile App&quot; in Settings &gt; Technical &gt; Menu Items.">
                             <field name="mobile_menu_browser"/>
                         </setting>
