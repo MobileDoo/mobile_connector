@@ -10,7 +10,9 @@ from .mobile_push_e2e import PushE2eError
 
 _logger = logging.getLogger(__name__)
 
-MAX_ATTEMPTS = 3
+# A gateway or Firebase that cannot be reached is tried again (every cron run) until the message is this old: after
+# that nobody wants the alert, and the message is still in the person's inbox.
+RETRY_WINDOW = timedelta(hours=1)
 GATEWAY_TIMEOUT = 15
 GATEWAY_BATCH = 100  # messages per request: what the gateway accepts at most
 # What the gateway says when it refuses a message, in words for the admin.
@@ -157,8 +159,7 @@ class MobilePushMessage(models.Model):
             for message, _devices in batch:
                 message.attempts += 1
                 message.error = str(exc)
-                if message.attempts >= MAX_ATTEMPTS:
-                    message.state = 'failed'
+                message._give_up_if_old()
             return
 
         if 'accepted' in body:
@@ -308,8 +309,7 @@ class MobilePushMessage(models.Model):
             except Exception as exc:  # network, OAuth, HTTP errors: retried by the next cron runs
                 _logger.warning('Firebase push failed: %s', exc)
                 message.error = str(exc)
-                if message.attempts >= MAX_ATTEMPTS:
-                    message.state = 'failed'
+                message._give_up_if_old()
                 continue
             if invalid:
                 targets.filtered(lambda d: d.push_token in invalid).write({'push_token': False})
@@ -317,6 +317,20 @@ class MobilePushMessage(models.Model):
                 message.write({'state': 'sent', 'error': False})
             else:
                 message.write({'state': 'failed', 'error': error or 'No device accepted the message'})
+
+    def _give_up_if_old(self):
+        """A message that could not be handed over stays pending, and the next run tries again, unless it is old news."""
+        old = fields.Datetime.now() - RETRY_WINDOW
+        self.filtered(lambda message: message.create_date < old).state = 'failed'
+
+    def action_retry(self):
+        """Server action "Retry sending" (Push Messages, Action menu): the failed messages go back to the queue."""
+        failed = self.filtered(lambda message: message.state == 'failed')
+        failed.write({'state': 'pending', 'attempts': 0, 'error': False})
+        if failed:
+            cron = self.env.ref('mobile_connector.ir_cron_mobile_push_send', raise_if_not_found=False)
+            if cron:
+                cron.sudo()._trigger()
 
     def _gateway_data(self, site_id):
         self.ensure_one()

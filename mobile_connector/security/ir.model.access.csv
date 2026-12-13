@@ -8,3 +8,4 @@ access_mobile_announcement_system,mobile.announcement system,model_mobile_announ
 access_mobile_home_item_system,mobile.home.item system,model_mobile_home_item,base.group_system,1,1,1,1
 access_mobile_field_config_system,mobile.field.config system,model_mobile_field_config,base.group_system,1,1,1,1
 access_mobile_request_log_system,mobile.request.log system,model_mobile_request_log,base.group_system,1,0,0,1
+access_mobile_industry_pack_system,mobile.industry.pack system,model_mobile_industry_pack,base.group_system,1,1,1,1

@@ -39,6 +39,9 @@ class MobileRecordService(models.AbstractModel):
     _mobile_feature = None
     _mobile_create_capability = None
     _mobile_scope_capabilities = {}
+    # Buttons (method names) that approve a record of the `to_approve` scope: the first one the record shows is
+    # pressed by `bulk_approve`. Empty: the scope cannot be approved in bulk.
+    _mobile_approve_buttons = ()
     _mobile_core_field_names = []
     _mobile_list_field_names = []
     _mobile_line_field = None
@@ -210,7 +213,14 @@ class MobileRecordService(models.AbstractModel):
         spec['state_selection'] = self._state_selection()
         spec['attachments'] = self._attachments(record) if record else []
         spec['lines'] = self._mobile_lines(record) if record else False
+        spec['review_notes'] = self._mobile_review_notes(record) if record else []
         return spec
+
+    @api.model
+    def _mobile_review_notes(self, record):
+        """What an approver needs to decide, beside the record itself (API 1.24): `[{icon, text, tone}]`, `tone` in
+        neutral / good / warn. Services override it (time off: the balance left, who else is off); none by default."""
+        return []
 
     @api.model
     def _mobile_lines(self, record):
@@ -268,6 +278,34 @@ class MobileRecordService(models.AbstractModel):
         if button['type'] == 'mobile':
             return engine._normalize_action(self._mobile_run_button(record, button['name']), record)
         return engine._execute_button(record, button)
+
+    @api.model
+    def _mobile_approve(self, record):
+        """The approval button of a record that waits for the user, the way the form shows and runs it."""
+        button = next((b for b in self._mobile_spec(record)['buttons']
+                       if b['type'] == 'object' and b['name'] in self._mobile_approve_buttons), None)
+        if not button:
+            raise UserError(_('Nothing to approve here: this record is not waiting for you.'))
+        return self._mobile_action(record, button['key'])
+
+    @api.model
+    def _mobile_bulk_approve(self, ids):
+        """Approve each record on its own: {'done': [ids], 'failed': [{'id', 'error'}]}. A refusal (rights, state,
+        a step that asks for more input) leaves that record as it was and does not stop the others."""
+        done, failed = [], []
+        for rec_id in ids:
+            record = self.env[self._mobile_model].browse(rec_id)
+            try:
+                with self.env.cr.savepoint():
+                    if not record.exists():
+                        raise UserError(_('This record does not exist any more.'))
+                    if self._mobile_approve(record).get('type') == 'wizard':
+                        raise UserError(_('This record needs more input: open it to approve.'))
+                done.append(rec_id)
+            except UserError as exc:  # AccessError too
+                record.invalidate_recordset()
+                failed.append({'id': rec_id, 'error': str(exc.args[0]) if exc.args else str(exc)})
+        return {'done': done, 'failed': failed}
 
     @api.model
     def _mobile_name_search(self, record, field, query, values, limit=20):

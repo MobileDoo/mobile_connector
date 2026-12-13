@@ -69,6 +69,17 @@ class MobileDevice(models.Model):
         if stale:
             stale.write({'last_seen': fields.Datetime.now()})
 
+    @api.autovacuum
+    def _gc_idle_devices(self):
+        """Sign out the phones not used for `mobile_connector.device_max_idle_days` days (default 0: never).
+
+        A token never expires by itself: a phone put in a drawer or sold stays signed in without this.
+        """
+        value = self.env['ir.config_parameter'].sudo().get_param('mobile_connector.device_max_idle_days') or ''
+        days = int(value) if value.isdigit() else 0
+        if days:
+            self.search([('last_seen', '<', fields.Datetime.now() - timedelta(days=days))])._mobile_revoke()
+
     def _mobile_revoke(self):
         self.write({'active': False, 'push_token': False})
 

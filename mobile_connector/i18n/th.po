@@ -196,3 +196,137 @@ msgstr "ขั้นตอนถัดไปประเภทนี้ใช้
 #, python-format
 msgid "Choose the date of the next step."
 msgstr "เลือกวันที่ของขั้นตอนถัดไป"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "Choose a note or a message."
+msgstr "เลือกบันทึกหรือข้อความ"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "Write something or add a photo."
+msgstr "เขียนข้อความหรือเพิ่มรูปภาพ"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#, python-format
+msgid "The text is too long (%(max)s characters at most)."
+msgstr "ข้อความยาวเกินไป (สูงสุด %(max)s ตัวอักษร)"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "You cannot write on this record."
+msgstr "คุณไม่สามารถเขียนในระเบียนนี้ได้"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#, python-format
+msgid "Send %(max)s files at most at once."
+msgstr "ส่งได้ครั้งละไม่เกิน %(max)s ไฟล์"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "A file is empty."
+msgstr "มีไฟล์ว่างเปล่า"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "A file could not be read."
+msgstr "อ่านไฟล์บางไฟล์ไม่ได้"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#, python-format
+msgid "A file is larger than %(size)s MB."
+msgstr "มีไฟล์ใหญ่กว่า %(size)s MB"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_share.py:0
+msgid "This document cannot be shared with a link."
+msgstr "เอกสารนี้แชร์ด้วยลิงก์ไม่ได้"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_home_service.py:0
+msgid "Create in an Odoo menu"
+msgstr "สร้างในเมนู Odoo"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_menu_service.py:0
+msgid "Timesheet"
+msgstr "บันทึกเวลา"
+
+#. module: mobile_connector
+#: model:ir.model.fields,field_description:mobile_connector.field_res_config_settings__mobile_pin_announcements
+msgid "Pin company announcements at the top"
+msgstr "ปักหมุดประกาศของบริษัทไว้ด้านบน"
+
+#. module: mobile_connector
+#: model_terms:ir.ui.view,arch_db:mobile_connector.res_config_settings_view_form
+msgid "Company announcements stay at the top of the home screen, above everything else; off: they are a block like the others, placed by the role layouts and the user."
+msgstr "ประกาศของบริษัทอยู่บนสุดของหน้าหลักเสมอ ปิด: เป็นบล็อกเหมือนบล็อกอื่น จัดวางตามเลย์เอาต์ของบทบาทและผู้ใช้"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "This record has no field report."
+msgstr "รายการนี้ไม่มีรายงานหน้างาน"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "Choose photos before or after the work."
+msgstr "เลือกรูปก่อนหรือหลังทำงาน"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "Take a photo first."
+msgstr "ถ่ายรูปก่อน"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#: model:mail.message.subtype,name:mobile_connector.mt_photos_before
+msgid "Photos before the work"
+msgstr "รูปก่อนทำงาน"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+#: model:mail.message.subtype,name:mobile_connector.mt_photos_after
+msgid "Photos after the work"
+msgstr "รูปหลังทำงาน"
+
+#. module: mobile_connector
+#: model:mail.message.subtype,name:mobile_connector.mt_signature
+msgid "Customer signature"
+msgstr "ลายเซ็นลูกค้า"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "Write the name of the person who signs."
+msgstr "กรอกชื่อผู้ลงนาม"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_thread_service.py:0
+msgid "Work confirmed by %(name)s (signature attached)."
+msgstr "%(name)s ยืนยันงานแล้ว (แนบลายเซ็น)"
+
+#. module: mobile_connector
+#. odoo-python
+#: code:addons/mobile_connector/models/mobile_form_spec.py:0
+msgid "The signature is empty."
+msgstr "ยังไม่มีลายเซ็น"

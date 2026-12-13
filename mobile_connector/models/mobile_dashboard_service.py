@@ -53,6 +53,7 @@ class MobileDashboardService(models.AbstractModel):
     def _mobile_dashboard(self):
         api_model = self.env['mobile.api']
         by_section = {}
+        figures = []
         for definition in self._card_defs():
             if not api_model._mobile_can(definition['feature'], definition.get('capability')):
                 continue
@@ -64,7 +65,10 @@ class MobileDashboardService(models.AbstractModel):
                 continue
             if card:
                 card.update(key=definition['key'])
-                by_section.setdefault(definition['section'], []).append(card)
+                by_section.setdefault(definition['section'], []).append(
+                    {k: v for k, v in card.items() if not k.startswith('_')})
+                if '_model' in card:
+                    figures.append({'model': card['_model'], 'domain': card['_domain']})
         sections = [
             {'key': s['key'], 'label': s['label'], 'cards': by_section[s['key']]}
             for s in self._sections() if by_section.get(s['key'])
@@ -73,7 +77,45 @@ class MobileDashboardService(models.AbstractModel):
             'sections': sections,
             'generated_at': fields.Datetime.to_string(fields.Datetime.now()),
             'currency': self._currency_info(),
+            # What the counters count (API 1.27), for modules that add cards: one counting the same records is left
+            # out (a director's own "Time off to approve" next to the one waiting for them). Never sent to the app.
+            '_figures': figures,
         }
+
+    @api.model
+    def _mobile_waiting(self):
+        """The "Waiting for you" cards that are not zero, for the activities inbox (API 1.24).
+
+        An approver is not always given an activity (a director reads every request; Odoo schedules the activity for
+        the employee's manager), so the inbox lists these too. `extra` is how many of them are not already in the
+        inbox as an activity of the reader: what the inbox adds to its own count, without counting a request twice.
+        """
+        api_model = self.env['mobile.api']
+        waiting = []
+        for definition in self._card_defs():
+            if definition['section'] != 'approvals' or not api_model._mobile_can(
+                    definition['feature'], definition.get('capability')):
+                continue
+            try:
+                with self.env.cr.savepoint():
+                    card = getattr(self, definition['build'])()
+                    if not card or not card.get('value') or '_model' not in card:
+                        continue
+                    mine = self.env['mail.activity'].search(
+                        [('res_model', '=', card['_model']), ('user_id', '=', self.env.uid)]).mapped('res_id')
+                    extra = self.env[card['_model']].search_count(card['_domain'] + [('id', 'not in', mine)])
+            except Exception:
+                _logger.exception('Waiting card %s failed', definition['key'])
+                continue
+            waiting.append({'key': definition['key'], 'title': card['title'], 'icon': card['icon'],
+                            'color': card['color'], 'tile': card.get('tile') or False, 'value': card['value'],
+                            'extra': extra})
+        return waiting
+
+    @api.model
+    def _card_kind_supported(self, kind):
+        """True when the app that asks can draw this kind of card (`count` and `amount` always; others when it said so)."""
+        return kind in ('count', 'amount') or kind in (self.env.context.get('mobile_card_kinds') or [])
 
     @api.model
     def _currency_info(self):
@@ -101,7 +143,9 @@ class MobileDashboardService(models.AbstractModel):
             return None
         value = self.env[model].search_count(domain)
         card = {'kind': 'count', 'title': title, 'icon': icon, 'color': color, 'tile': tile, 'value': value,
-                'tone': tone_if_any if (tone_if_any and value) else 'neutral'}
+                'tone': tone_if_any if (tone_if_any and value) else 'neutral',
+                # What was counted: the activities inbox needs it (`_mobile_waiting`); never sent as is.
+                '_model': model, '_domain': domain}
         if total is not None:
             card['total'] = total
         if previous is not None:
