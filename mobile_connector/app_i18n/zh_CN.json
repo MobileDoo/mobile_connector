@@ -708,6 +708,7 @@
     "recording": "正在记录行程",
     "recordingMoving": "移动中 · GPS 已开启",
     "recordingStill": "静止中 · GPS 已暂停",
+    "pending_one": "{{count}} 个位置待发送",
     "pending": "{{count}} 个位置待发送",
     "sentAt": "已于 {{time}} 发送",
     "notRecording": "此手机没有在记录行程",

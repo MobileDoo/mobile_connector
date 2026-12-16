@@ -708,6 +708,7 @@
     "recording": "Merekam perjalanan",
     "recordingMoving": "Bergerak · GPS aktif",
     "recordingStill": "Diam · GPS dijeda",
+    "pending_one": "{{count}} posisi akan dikirim",
     "pending": "{{count}} posisi akan dikirim",
     "sentAt": "dikirim pukul {{time}}",
     "notRecording": "Perjalanan tidak sedang direkam di ponsel ini",
