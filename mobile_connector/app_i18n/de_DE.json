@@ -708,6 +708,7 @@
     "recording": "Fahrt wird aufgezeichnet",
     "recordingMoving": "In Bewegung · GPS an",
     "recordingStill": "Steht still · GPS pausiert",
+    "pending_one": "{{count}} Position zu senden",
     "pending": "{{count}} Positionen zu senden",
     "sentAt": "gesendet um {{time}}",
     "notRecording": "Die Fahrt wird auf diesem Telefon nicht aufgezeichnet",

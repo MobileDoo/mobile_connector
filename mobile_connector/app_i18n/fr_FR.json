@@ -708,6 +708,7 @@
     "recording": "Enregistrement du trajet",
     "recordingMoving": "En mouvement · GPS actif",
     "recordingStill": "À l'arrêt · GPS en pause",
+    "pending_one": "{{count}} position à envoyer",
     "pending": "{{count}} positions à envoyer",
     "sentAt": "envoyé à {{time}}",
     "notRecording": "Le trajet n'est pas enregistré sur ce téléphone",

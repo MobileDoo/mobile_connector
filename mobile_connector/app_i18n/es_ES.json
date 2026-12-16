@@ -708,6 +708,7 @@
     "recording": "Grabando el viaje",
     "recordingMoving": "En movimiento · GPS activo",
     "recordingStill": "Parado · GPS en pausa",
+    "pending_one": "{{count}} posición por enviar",
     "pending": "{{count}} posiciones por enviar",
     "sentAt": "enviado a las {{time}}",
     "notRecording": "El viaje no se está grabando en este teléfono",
