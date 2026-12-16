@@ -708,6 +708,7 @@
     "recording": "配送を記録中",
     "recordingMoving": "移動中 · GPSオン",
     "recordingStill": "停止中 · GPS一時停止",
+    "pending_one": "送信待ちの位置 {{count}} 件",
     "pending": "送信待ちの位置 {{count}} 件",
     "sentAt": "{{time}} に送信",
     "notRecording": "この端末では配送が記録されていません",

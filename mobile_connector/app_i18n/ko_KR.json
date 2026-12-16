@@ -708,6 +708,7 @@
     "recording": "운행 기록 중",
     "recordingMoving": "이동 중 · GPS 켜짐",
     "recordingStill": "정지 중 · GPS 일시 중지",
+    "pending_one": "전송할 위치 {{count}}개",
     "pending": "전송할 위치 {{count}}개",
     "sentAt": "{{time}}에 전송됨",
     "notRecording": "이 휴대폰에서 운행이 기록되지 않고 있습니다",

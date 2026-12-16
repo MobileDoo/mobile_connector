@@ -708,6 +708,7 @@
     "recording": "กำลังบันทึกเที่ยววิ่ง",
     "recordingMoving": "กำลังเคลื่อนที่ · เปิด GPS",
     "recordingStill": "หยุดนิ่ง · พัก GPS",
+    "pending_one": "ตำแหน่งที่ต้องส่ง {{count}} จุด",
     "pending": "ตำแหน่งที่ต้องส่ง {{count}} จุด",
     "sentAt": "ส่งเมื่อ {{time}}",
     "notRecording": "ไม่ได้บันทึกเที่ยววิ่งบนโทรศัพท์เครื่องนี้",
