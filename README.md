@@ -71,6 +71,19 @@ The addon is the `mobile_connector/` folder at the root of the repository, so th
 
 To upgrade after pulling a newer version: `odoo -d <database> -u mobile_connector --stop-after-init`.
 
+### Full installation guide
+
+Step by step, from the modules to the phones: server configuration, rights, home screens per role, push notifications and an acceptance checklist. [Installation guide](https://mobiledoo.pages.dev/install/) ([PDF](https://mobiledoo.pages.dev/install/MobileDoo-00-Installation-Guide.pdf)), also in Vietnamese: [Hướng dẫn cài đặt](https://mobiledoo.pages.dev/install/vi/).
+
+## Get the app
+
+![QR code of MobileDoo on the App Store](mobile_connector/static/description/app-store-qr.png)
+
+- **iPhone**: [MobileDoo on the App Store](https://apps.apple.com/app/id6825443302) (or scan the code with the iPhone camera).
+- **Android**: coming soon on Google Play (in testing).
+
+Open the app, scan the QR code of *Settings › Mobile* in Odoo (or type the server address) and sign in with your Odoo account.
+
 ## How it works
 
 ### Request conventions
