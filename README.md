@@ -75,6 +75,10 @@ To upgrade after pulling a newer version: `odoo -d <database> -u mobile_connecto
 
 Step by step, from the modules to the phones: server configuration, rights, home screens per role, push notifications and an acceptance checklist. [Installation guide](https://mobiledoo.pages.dev/install/) ([PDF](https://mobiledoo.pages.dev/install/MobileDoo-00-Installation-Guide.pdf)), also in Vietnamese: [Hướng dẫn cài đặt](https://mobiledoo.pages.dev/install/vi/).
 
+### Video guides
+
+Short videos of the web and the mobile app, with English and Vietnamese subtitles, on the MobileDoo YouTube channel: [youtube.com/@Doo-tnq](https://www.youtube.com/@Doo-tnq).
+
 ## Get the app
 
 ![QR code of MobileDoo on the App Store](mobile_connector/static/description/app-store-qr.png)
