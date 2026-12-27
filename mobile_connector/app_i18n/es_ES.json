@@ -143,6 +143,7 @@
     "invalid_credentials": "Usuario o contraseña incorrectos",
     "totp_required": "Introduzca su código de autenticación en dos pasos",
     "totp_invalid": "Código de autenticación en dos pasos no válido",
+    "totp_locked": "Demasiados códigos incorrectos. Inténtelo de nuevo dentro de una hora",
     "totp_multi_db": "Las cuentas con autenticación en dos pasos en servidores con varias bases de datos aún no son compatibles. Contacte con su administrador.",
     "no_session": "El servidor no devolvió ninguna sesión",
     "db_required": "Elija una base de datos",
@@ -250,6 +251,7 @@
     "features": "Funciones",
     "view": "Ver",
     "tiles": {
+      "assistant": "Asistente",
       "stockScan": "Búsqueda por código de barras",
       "stockReceipts": "Recepciones",
       "stockDeliveries": "Entregas",
@@ -980,5 +982,99 @@
     "queuedTitle_one": "Presupuesto para {{name}} ({{count}} producto)",
     "queuedTitle": "Presupuesto para {{name}} ({{count}} productos)",
     "open": "Pedido rápido"
+  },
+  "assistant": {
+    "title": "Asistente",
+    "unavailable": "El asistente no está disponible en este sistema. Póngase en contacto con su administrador.",
+    "intro": "Pregunte por las cifras de su empresa con palabras sencillas. Cada respuesta incluye las cifras en las que se basa: toque para verlas.",
+    "groups": {
+      "suggested": "Sugerencias para ti",
+      "frequent": "Sueles preguntar"
+    },
+    "placeholder": "Pregunte al asistente…",
+    "send": "Enviar la pregunta",
+    "reset": "Nueva conversación",
+    "mockBanner": "Datos de ejemplo: el servidor no tiene el módulo Asistente, las respuestas son simuladas.",
+    "thinking": "Pensando…",
+    "stop": "Detener la respuesta",
+    "quota": "Quedan {{left}}/{{total}} preguntas hoy",
+    "plan": "Plan",
+    "steps": {
+      "summary_one": "{{count}} paso revisado · {{seconds}} s",
+      "summary": "{{count}} pasos revisados · {{seconds}} s",
+      "stopped": "Detenido"
+    },
+    "retry": "Reintentar",
+    "compare": "{{percent}} respecto a {{label}}",
+    "unchanged": "Sin cambios respecto a {{label}}",
+    "moreRows": "y {{count}} registros más",
+    "openFailed": "No se pudieron abrir las cifras. Inténtelo de nuevo.",
+    "noRows": "Sin registros",
+    "planCard": {
+      "expires": "Válido hasta {{when}}",
+      "confirm": "Confirmar",
+      "edit": "Editar",
+      "discard": "Descartar",
+      "discardAsk": "¿Descartar el plan?",
+      "discardAskBody": "Se perderán los cambios que hizo en sus pasos.",
+      "keep": "Conservar",
+      "askAgain": "Preguntar de nuevo",
+      "writeNote": "No se escribe nada en Odoo hasta que toque Confirmar.",
+      "confirmFailed": "No confirmado: se cortó la conexión o falló el servidor. Compruebe la red e inténtelo de nuevo.",
+      "discardFailed": "El plan no se descartó. Inténtelo de nuevo.",
+      "handedOff": "Se abrió en Odoo un paso que necesita más datos. Termínelo allí y luego vea el resultado en el registro.",
+      "done": "Hecho",
+      "discarded": "Plan descartado",
+      "state": {
+        "changed": "Los datos cambiaron desde que se creó el plan. Pida un plan nuevo.",
+        "expired": "El plan ha caducado. Pida un plan nuevo.",
+        "failed": "No se pudo llevar a cabo el plan. Vuelva a preguntar."
+      }
+    },
+    "planStep": {
+      "title": "Editar paso",
+      "note": "Esto solo cambia el plan; no se escribe nada en Odoo hasta que toque Confirmar en la tarjeta.",
+      "save": "Guardar en el plan",
+      "saveFailed": "No se pudo guardar en el plan"
+    },
+    "locked": {
+      "noQuota": "Hoy no le quedan preguntas. Podrá volver a preguntar a partir de {{when}}.",
+      "noQuotaLater": "Hoy no le quedan preguntas. Vuelva a preguntar mañana.",
+      "budget": "Se agotó el presupuesto del asistente de la empresa. Podrá volver a preguntar a partir de {{when}}.",
+      "budgetLater": "Se agotó el presupuesto del asistente de la empresa. Póngase en contacto con su administrador.",
+      "disabled": "El asistente está desactivado. Póngase en contacto con su administrador."
+    },
+    "voice": {
+      "hold": "Mantenga pulsado para hablar",
+      "listening": "Escuchando… suelte para enviar",
+      "slideCancel": "Suelte para cancelar",
+      "sending": "Reconociendo…",
+      "toVoice": "Preguntar por voz",
+      "mute": "Dejar de leer las respuestas en voz alta",
+      "unmute": "Leer las respuestas en voz alta",
+      "denied": "La app no puede usar el micrófono. Permítalo en Ajustes para preguntar por voz.",
+      "openSettings": "Abrir ajustes",
+      "holdAgain": "Micrófono permitido. Mantenga pulsado el botón para hablar.",
+      "noSpeech": "No le he entendido. Mantenga pulsado el botón y hable más cerca del teléfono.",
+      "busy": "Otra app está usando el micrófono. Inténtelo de nuevo.",
+      "failed": "No se pudo reconocer la voz. Inténtelo de nuevo o escriba su pregunta.",
+      "language": "El teléfono no tiene un paquete de reconocimiento de voz para este idioma.",
+      "unsupported": "Este teléfono no puede reconocer la voz en el dispositivo para este idioma, así que el asistente solo usa texto. Su voz nunca se envía a ninguna parte.",
+      "needDownload": "Para preguntar por voz, el teléfono necesita el paquete de reconocimiento de voz de este idioma (se reconoce en el teléfono, su voz nunca se envía a ninguna parte).",
+      "download": "Descargar paquete de idioma",
+      "downloading": "El teléfono está descargando el paquete de idioma. Cuando termine, toque de nuevo el botón de voz.",
+      "downloadFailed": "No se descargó el paquete de idioma (cancelado o error de red). Toque para reintentar.",
+      "noVoice": "El teléfono no tiene voz para leer este idioma en voz alta: las respuestas se muestran solo como texto.",
+      "close": "Cerrar"
+    },
+    "errors": {
+      "quota": "Hoy no le quedan preguntas.",
+      "disabled": "El asistente está desactivado. Póngase en contacto con su administrador.",
+      "provider": "El asistente tiene un problema. Inténtelo de nuevo en unos minutos.",
+      "timeout": "El asistente tardó demasiado en responder. Inténtelo de nuevo.",
+      "bad_request": "El asistente no entendió esto. Pregunte de otra manera.",
+      "interrupted": "La respuesta se cortó. Inténtelo de nuevo.",
+      "generic": "Algo salió mal. Inténtelo de nuevo."
+    }
   }
 }

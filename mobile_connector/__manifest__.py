@@ -1,6 +1,6 @@
 {
     'name': 'Mobile Connector',
-    'version': '17.0.1.30.0',
+    'version': '17.0.1.30.1',
     'summary': 'Stable REST-like API, device tokens, form spec engine and push notifications for the MobileDoo app',
     'category': 'Technical',
     'author': 'MobileDoo',

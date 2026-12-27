@@ -143,6 +143,7 @@
     "invalid_credentials": "Identifiant ou mot de passe incorrect",
     "totp_required": "Saisissez votre code d'authentification à deux facteurs",
     "totp_invalid": "Code d'authentification à deux facteurs invalide",
+    "totp_locked": "Trop de codes erronés. Réessayez dans une heure",
     "totp_multi_db": "Les comptes à double authentification sur les serveurs multi-bases ne sont pas encore pris en charge. Contactez votre administrateur.",
     "no_session": "Le serveur n'a pas renvoyé de session",
     "db_required": "Veuillez choisir une base de données",
@@ -250,6 +251,7 @@
     "features": "Fonctionnalités",
     "view": "Voir",
     "tiles": {
+      "assistant": "Assistant",
       "stockScan": "Recherche par code-barres",
       "stockReceipts": "Réceptions",
       "stockDeliveries": "Livraisons",
@@ -980,5 +982,99 @@
     "queuedTitle_one": "Devis pour {{name}} ({{count}} produit)",
     "queuedTitle": "Devis pour {{name}} ({{count}} produits)",
     "open": "Commande rapide"
+  },
+  "assistant": {
+    "title": "Assistant",
+    "unavailable": "L'assistant n'est pas disponible sur ce système. Veuillez contacter votre administrateur.",
+    "intro": "Posez vos questions sur les chiffres de votre entreprise en langage courant. Chaque réponse est accompagnée des chiffres sur lesquels elle repose : touchez pour les voir.",
+    "groups": {
+      "suggested": "Suggestions pour vous",
+      "frequent": "Vous demandez souvent"
+    },
+    "placeholder": "Posez une question à l'assistant…",
+    "send": "Envoyer la question",
+    "reset": "Nouvelle conversation",
+    "mockBanner": "Données d'exemple : le serveur n'a pas de module Assistant, les réponses sont simulées.",
+    "thinking": "Réflexion…",
+    "stop": "Arrêter la réponse",
+    "quota": "{{left}}/{{total}} questions restantes aujourd'hui",
+    "plan": "Plan",
+    "steps": {
+      "summary_one": "{{count}} étape vérifiée · {{seconds}} s",
+      "summary": "{{count}} étapes vérifiées · {{seconds}} s",
+      "stopped": "Arrêté"
+    },
+    "retry": "Réessayer",
+    "compare": "{{percent}} par rapport à {{label}}",
+    "unchanged": "Inchangé par rapport à {{label}}",
+    "moreRows": "et {{count}} autres enregistrements",
+    "openFailed": "Impossible d'ouvrir les chiffres. Veuillez réessayer.",
+    "noRows": "Aucun enregistrement",
+    "planCard": {
+      "expires": "Valable jusqu'à {{when}}",
+      "confirm": "Confirmer",
+      "edit": "Modifier",
+      "discard": "Abandonner",
+      "discardAsk": "Abandonner le plan ?",
+      "discardAskBody": "Les modifications apportées à ses étapes seront perdues.",
+      "keep": "Garder",
+      "askAgain": "Redemander",
+      "writeNote": "Rien n'est écrit dans Odoo tant que vous ne touchez pas Confirmer.",
+      "confirmFailed": "Non confirmé : la connexion a été coupée ou le serveur a échoué. Vérifiez le réseau et réessayez.",
+      "discardFailed": "Le plan n'a pas été abandonné. Veuillez réessayer.",
+      "handedOff": "Une étape nécessitant plus d'informations a été ouverte dans Odoo. Terminez-la là-bas, puis consultez le résultat dans l'enregistrement.",
+      "done": "Terminé",
+      "discarded": "Plan abandonné",
+      "state": {
+        "changed": "Les données ont changé depuis la création du plan. Redemandez un nouveau plan.",
+        "expired": "Le plan a expiré. Redemandez un nouveau plan.",
+        "failed": "Le plan n'a pas pu être exécuté. Veuillez redemander."
+      }
+    },
+    "planStep": {
+      "title": "Modifier l'étape",
+      "note": "Cela ne modifie que le plan ; rien n'est écrit dans Odoo tant que vous ne touchez pas Confirmer sur la carte.",
+      "save": "Enregistrer dans le plan",
+      "saveFailed": "Impossible d'enregistrer dans le plan"
+    },
+    "locked": {
+      "noQuota": "Il ne vous reste aucune question aujourd'hui. Vous pourrez en poser à nouveau à partir de {{when}}.",
+      "noQuotaLater": "Il ne vous reste aucune question aujourd'hui. Veuillez réessayer demain.",
+      "budget": "Le budget de l'assistant de l'entreprise est épuisé. Vous pourrez poser une question à partir de {{when}}.",
+      "budgetLater": "Le budget de l'assistant de l'entreprise est épuisé. Veuillez contacter votre administrateur.",
+      "disabled": "L'assistant est désactivé. Veuillez contacter votre administrateur."
+    },
+    "voice": {
+      "hold": "Maintenir pour parler",
+      "listening": "Écoute… relâchez pour envoyer",
+      "slideCancel": "Relâchez pour annuler",
+      "sending": "Reconnaissance…",
+      "toVoice": "Poser la question à voix haute",
+      "mute": "Arrêter la lecture à voix haute des réponses",
+      "unmute": "Lire les réponses à voix haute",
+      "denied": "L'application n'a pas le droit d'utiliser le microphone. Autorisez-le dans les Réglages pour poser une question à voix haute.",
+      "openSettings": "Ouvrir les réglages",
+      "holdAgain": "Microphone autorisé. Maintenez le bouton pour parler.",
+      "noSpeech": "Je n'ai pas compris. Maintenez le bouton et parlez plus près du téléphone.",
+      "busy": "Une autre application utilise le microphone. Réessayez.",
+      "failed": "La parole n'a pas pu être reconnue. Réessayez ou saisissez votre question.",
+      "language": "Le téléphone n'a pas de pack de reconnaissance vocale pour cette langue.",
+      "unsupported": "Ce téléphone ne peut pas reconnaître la parole sur l'appareil pour cette langue ; l'assistant n'utilise donc que le texte. Votre voix n'est jamais envoyée ailleurs.",
+      "needDownload": "Pour poser une question à voix haute, le téléphone a besoin du pack de reconnaissance vocale de cette langue (reconnaissance sur le téléphone, votre voix n'est jamais envoyée ailleurs).",
+      "download": "Télécharger le pack de langue",
+      "downloading": "Le téléphone télécharge le pack de langue. Une fois terminé, touchez de nouveau le bouton vocal.",
+      "downloadFailed": "Le pack de langue n'a pas été téléchargé (annulé ou erreur réseau). Touchez pour réessayer.",
+      "noVoice": "Le téléphone n'a pas de voix pour lire cette langue à voix haute : les réponses s'affichent uniquement en texte.",
+      "close": "Fermer"
+    },
+    "errors": {
+      "quota": "Il ne vous reste aucune question aujourd'hui.",
+      "disabled": "L'assistant est désactivé. Veuillez contacter votre administrateur.",
+      "provider": "L'assistant rencontre un problème. Veuillez réessayer dans quelques minutes.",
+      "timeout": "L'assistant a mis trop de temps à répondre. Veuillez réessayer.",
+      "bad_request": "L'assistant n'a pas compris. Veuillez reformuler votre question.",
+      "interrupted": "La réponse a été interrompue. Veuillez réessayer.",
+      "generic": "Une erreur s'est produite. Veuillez réessayer."
+    }
   }
 }
