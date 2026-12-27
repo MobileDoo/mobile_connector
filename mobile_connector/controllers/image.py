@@ -42,10 +42,14 @@ class MobileImageController(http.Controller):
         """
         if not request.db:
             return request.not_found()
-        company = request.env['mobile.api'].sudo()._mobile_site_company()
+        # auth='none' leaves no user in the environment; recent Odoo 19+ asks it whether it is public while making the
+        # stream ('Expected singleton: res.users()'). Read and serve it as the public user, which is what this picture
+        # is for: from the start, since Odoo 20 keeps the attachment with the environment that first read the field.
+        env = request.env(user=request.env.ref('base.public_user').id, su=True)
+        company = env['mobile.api']._mobile_site_company()
         if not company.mobile_login_background:
             return request.not_found()
-        stream = request.env['ir.binary'].sudo()._get_image_stream_from(company, 'mobile_login_background')
+        stream = env['ir.binary']._get_image_stream_from(company, 'mobile_login_background')
         if stream.mimetype == 'image/svg+xml':
             return request.not_found()
         return stream.get_response(max_age=86400 * 30, immutable=bool(request.httprequest.args.get('v')))

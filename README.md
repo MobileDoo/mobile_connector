@@ -1,6 +1,6 @@
 # Mobile Connector
 
-![Odoo 20.0](https://img.shields.io/badge/Odoo-20.0-714B67) ![License LGPL-3](https://img.shields.io/badge/license-LGPL--3-blue) ![Version 20.0.1.30.1](https://img.shields.io/badge/version-20.0.1.30.1-informational)
+![Odoo 20.0](https://img.shields.io/badge/Odoo-20.0-714B67) ![License LGPL-3](https://img.shields.io/badge/license-LGPL--3-blue) ![Version 20.0.1.30.2](https://img.shields.io/badge/version-20.0.1.30.2-informational)
 
 > Stable REST-like API, device tokens, form spec engine and push notifications for the MobileDoo app.
 

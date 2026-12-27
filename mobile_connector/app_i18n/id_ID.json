@@ -143,6 +143,7 @@
     "invalid_credentials": "Login atau kata sandi salah",
     "totp_required": "Masukkan kode autentikasi dua faktor",
     "totp_invalid": "Kode autentikasi dua faktor tidak valid",
+    "totp_locked": "Terlalu banyak kode yang salah. Coba lagi dalam satu jam",
     "totp_multi_db": "Akun dengan autentikasi dua faktor di server multi-database belum didukung. Hubungi administrator Anda.",
     "no_session": "Server tidak mengembalikan sesi",
     "db_required": "Silakan pilih database",
@@ -250,6 +251,7 @@
     "features": "Fitur",
     "view": "Lihat",
     "tiles": {
+      "assistant": "Asisten",
       "stockScan": "Pencarian barcode",
       "stockReceipts": "Penerimaan",
       "stockDeliveries": "Pengiriman",
@@ -980,5 +982,99 @@
     "queuedTitle_one": "Penawaran untuk {{name}} ({{count}} produk)",
     "queuedTitle": "Penawaran untuk {{name}} ({{count}} produk)",
     "open": "Pesanan cepat"
+  },
+  "assistant": {
+    "title": "Asisten",
+    "unavailable": "Asisten tidak tersedia di sistem ini. Silakan hubungi administrator Anda.",
+    "intro": "Tanyakan angka perusahaan Anda dengan kata-kata sehari-hari. Setiap jawaban disertai angka yang menjadi dasarnya: ketuk untuk melihatnya.",
+    "groups": {
+      "suggested": "Saran untuk Anda",
+      "frequent": "Sering Anda tanyakan"
+    },
+    "placeholder": "Tanya asisten…",
+    "send": "Kirim pertanyaan",
+    "reset": "Percakapan baru",
+    "mockBanner": "Data contoh: server tidak memiliki modul Asisten, jawabannya hanya simulasi.",
+    "thinking": "Sedang berpikir…",
+    "stop": "Hentikan jawaban",
+    "quota": "Sisa {{left}}/{{total}} pertanyaan hari ini",
+    "plan": "Rencana",
+    "steps": {
+      "summary_one": "Memeriksa {{count}} langkah · {{seconds}} dtk",
+      "summary": "Memeriksa {{count}} langkah · {{seconds}} dtk",
+      "stopped": "Dihentikan"
+    },
+    "retry": "Coba lagi",
+    "compare": "{{percent}} dibanding {{label}}",
+    "unchanged": "Tidak berubah dibanding {{label}}",
+    "moreRows": "dan {{count}} data lainnya",
+    "openFailed": "Angka tidak dapat dibuka. Silakan coba lagi.",
+    "noRows": "Tidak ada data",
+    "planCard": {
+      "expires": "Berlaku hingga {{when}}",
+      "confirm": "Konfirmasi",
+      "edit": "Ubah",
+      "discard": "Buang",
+      "discardAsk": "Buang rencana?",
+      "discardAskBody": "Perubahan yang Anda buat pada langkahnya akan hilang.",
+      "keep": "Simpan",
+      "askAgain": "Tanya lagi",
+      "writeNote": "Tidak ada yang ditulis ke Odoo sampai Anda mengetuk Konfirmasi.",
+      "confirmFailed": "Tidak terkonfirmasi: koneksi terputus atau server gagal. Periksa jaringan lalu coba lagi.",
+      "discardFailed": "Rencana tidak dibuang. Silakan coba lagi.",
+      "handedOff": "Satu langkah yang butuh data tambahan dibuka di Odoo. Selesaikan di sana, lalu lihat hasilnya di data tersebut.",
+      "done": "Selesai",
+      "discarded": "Rencana dibuang",
+      "state": {
+        "changed": "Data berubah sejak rencana dibuat. Minta rencana baru.",
+        "expired": "Rencana sudah kedaluwarsa. Minta rencana baru.",
+        "failed": "Rencana tidak dapat dijalankan. Silakan tanya lagi."
+      }
+    },
+    "planStep": {
+      "title": "Ubah langkah",
+      "note": "Ini hanya mengubah rencana; tidak ada yang ditulis ke Odoo sampai Anda mengetuk Konfirmasi pada kartu.",
+      "save": "Simpan ke rencana",
+      "saveFailed": "Tidak dapat menyimpan ke rencana"
+    },
+    "locked": {
+      "noQuota": "Pertanyaan Anda hari ini sudah habis. Anda bisa bertanya lagi mulai {{when}}.",
+      "noQuotaLater": "Pertanyaan Anda hari ini sudah habis. Silakan bertanya lagi besok.",
+      "budget": "Anggaran asisten perusahaan sudah habis. Anda bisa bertanya lagi mulai {{when}}.",
+      "budgetLater": "Anggaran asisten perusahaan sudah habis. Silakan hubungi administrator Anda.",
+      "disabled": "Asisten dimatikan. Silakan hubungi administrator Anda."
+    },
+    "voice": {
+      "hold": "Tahan untuk bicara",
+      "listening": "Mendengarkan… lepas untuk mengirim",
+      "slideCancel": "Lepas untuk membatalkan",
+      "sending": "Mengenali suara…",
+      "toVoice": "Tanya dengan suara",
+      "mute": "Berhenti membacakan jawaban",
+      "unmute": "Bacakan jawaban",
+      "denied": "Aplikasi tidak diizinkan memakai mikrofon. Izinkan di Pengaturan untuk bertanya dengan suara.",
+      "openSettings": "Buka pengaturan",
+      "holdAgain": "Mikrofon diizinkan. Tahan tombol untuk bicara.",
+      "noSpeech": "Tidak terdengar jelas. Tahan tombol dan bicaralah lebih dekat ke ponsel.",
+      "busy": "Aplikasi lain sedang memakai mikrofon. Coba lagi.",
+      "failed": "Ucapan tidak dapat dikenali. Coba lagi atau ketik pertanyaan Anda.",
+      "language": "Ponsel tidak memiliki paket pengenalan suara untuk bahasa ini.",
+      "unsupported": "Ponsel ini tidak dapat mengenali suara di perangkat untuk bahasa ini, sehingga asisten hanya memakai teks. Suara Anda tidak pernah dikirim ke mana pun.",
+      "needDownload": "Untuk bertanya dengan suara, ponsel memerlukan paket pengenalan suara untuk bahasa ini (dikenali di ponsel, suara Anda tidak pernah dikirim ke mana pun).",
+      "download": "Unduh paket bahasa",
+      "downloading": "Ponsel sedang mengunduh paket bahasa. Setelah selesai, ketuk tombol suara lagi.",
+      "downloadFailed": "Paket bahasa tidak terunduh (dibatalkan atau galat jaringan). Ketuk untuk mencoba lagi.",
+      "noVoice": "Ponsel tidak memiliki suara untuk membacakan bahasa ini: jawaban hanya ditampilkan sebagai teks.",
+      "close": "Tutup"
+    },
+    "errors": {
+      "quota": "Pertanyaan Anda hari ini sudah habis.",
+      "disabled": "Asisten dimatikan. Silakan hubungi administrator Anda.",
+      "provider": "Asisten mengalami masalah. Silakan coba lagi beberapa menit lagi.",
+      "timeout": "Asisten terlalu lama menjawab. Silakan coba lagi.",
+      "bad_request": "Asisten tidak memahami ini. Silakan bertanya dengan cara lain.",
+      "interrupted": "Jawaban terputus. Silakan coba lagi.",
+      "generic": "Terjadi kesalahan. Silakan coba lagi."
+    }
   }
 }
