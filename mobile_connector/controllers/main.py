@@ -1,4 +1,5 @@
 import re
+import time
 from collections import defaultdict
 
 from odoo import http
@@ -7,6 +8,10 @@ from odoo.http import request
 
 from ..models.mobile_push_e2e import public_key
 from .utils import MobileApiError, get_record, mobile_route
+
+# Wrong codes of the authenticator app accepted per account before it waits (see `_check_totp`).
+TOTP_MAX_FAILURES = 10
+TOTP_WINDOW = 3600  # seconds
 
 MAX_WATCHED = 100
 
@@ -76,14 +81,36 @@ class MobileConnectorController(http.Controller):
         }
 
     def _check_totp(self, user, code):
+        """The code of the authenticator app, with a limit of wrong codes per account.
+
+        Each try of the app sends the password again, and a right password resets Odoo's own login cooldown (counted
+        per address): without a limit of its own a known password would leave the 6 digits to be guessed. So wrong
+        codes are counted per user, in memory like Odoo's login cooldown (per worker, forgotten at a restart): after
+        TOTP_MAX_FAILURES within TOTP_WINDOW seconds even the right code waits.
+        """
         if 'totp_enabled' not in user._fields or not user.totp_enabled:
             return
         if not code:
             raise MobileApiError('totp_required', 'Two-factor authentication code required', 401)
+        registry = request.env.registry
+        failures = getattr(registry, '_mobile_totp_failures', None)
+        if failures is None:
+            failures = registry._mobile_totp_failures = {}
+        count, since = failures.get(user.id, (0, 0.0))
+        if time.monotonic() - since > TOTP_WINDOW:
+            count, since = 0, time.monotonic()
+        if count >= TOTP_MAX_FAILURES:
+            raise MobileApiError('totp_locked', 'Too many wrong codes. Try again in an hour.', 429)
         try:
-            user._totp_check(int(re.sub(r'\s', '', str(code))))
+            self._verify_totp(user, int(re.sub(r'\s', '', str(code))))
         except (AccessDenied, ValueError):
+            failures[user.id] = (count + 1, since)
             raise MobileApiError('totp_invalid', 'Invalid two-factor authentication code', 401)
+        failures.pop(user.id, None)
+
+    def _verify_totp(self, user, code):
+        """Raise AccessDenied unless `code` is the current code of `user` (Odoo 17/18: no check of a code used twice)."""
+        user._totp_check(code)
 
     @mobile_route('/mobile/api/v1/auth/logout')
     def logout(self, payload):

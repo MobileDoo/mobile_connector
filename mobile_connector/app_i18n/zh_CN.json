@@ -143,6 +143,7 @@
     "invalid_credentials": "用户名或密码错误",
     "totp_required": "请输入双重验证码",
     "totp_invalid": "双重验证码无效",
+    "totp_locked": "错误代码次数过多，请一小时后再试",
     "totp_multi_db": "暂不支持在多数据库服务器上使用开启双重验证的账户。请联系管理员。",
     "no_session": "服务器未返回会话",
     "db_required": "请选择数据库",
@@ -250,6 +251,7 @@
     "features": "功能",
     "view": "查看",
     "tiles": {
+      "assistant": "助手",
       "stockScan": "条码查询",
       "stockReceipts": "收货",
       "stockDeliveries": "发货",
@@ -980,5 +982,99 @@
     "queuedTitle_one": "{{name}} 的报价（{{count}} 个产品）",
     "queuedTitle": "{{name}} 的报价（{{count}} 个产品）",
     "open": "快速下单"
+  },
+  "assistant": {
+    "title": "助手",
+    "unavailable": "此系统不提供助手功能。请联系您的管理员。",
+    "intro": "用日常的话询问公司的数据。每个回答都附有所依据的数据：点按即可查看。",
+    "groups": {
+      "suggested": "为你推荐",
+      "frequent": "你常问的"
+    },
+    "placeholder": "向助手提问…",
+    "send": "发送问题",
+    "reset": "新对话",
+    "mockBanner": "示例数据：服务器没有助手模块，回答为模拟内容。",
+    "thinking": "思考中…",
+    "stop": "停止回答",
+    "quota": "今天还剩 {{left}}/{{total}} 个问题",
+    "plan": "计划",
+    "steps": {
+      "summary_one": "查看了 {{count}} 个步骤 · {{seconds}} 秒",
+      "summary": "查看了 {{count}} 个步骤 · {{seconds}} 秒",
+      "stopped": "已停止"
+    },
+    "retry": "重试",
+    "compare": "较{{label}} {{percent}}",
+    "unchanged": "与{{label}}相比无变化",
+    "moreRows": "以及另外 {{count}} 条记录",
+    "openFailed": "无法打开数据。请重试。",
+    "noRows": "没有记录",
+    "planCard": {
+      "expires": "有效期至 {{when}}",
+      "confirm": "确认",
+      "edit": "编辑",
+      "discard": "放弃",
+      "discardAsk": "放弃该计划？",
+      "discardAskBody": "您对其步骤所做的修改将会丢失。",
+      "keep": "保留",
+      "askAgain": "重新提问",
+      "writeNote": "在您点按“确认”之前，不会向 Odoo 写入任何内容。",
+      "confirmFailed": "未确认：连接中断或服务器出错。请检查网络后重试。",
+      "discardFailed": "计划未被放弃。请重试。",
+      "handedOff": "需要更多输入的步骤已在 Odoo 中打开。请在那里完成，然后在记录中查看结果。",
+      "done": "已完成",
+      "discarded": "计划已放弃",
+      "state": {
+        "changed": "计划创建后数据已发生变化。请重新提问以获取新计划。",
+        "expired": "计划已过期。请重新提问以获取新计划。",
+        "failed": "无法执行该计划。请重新提问。"
+      }
+    },
+    "planStep": {
+      "title": "编辑步骤",
+      "note": "这只会更改计划；在您点按卡片上的“确认”之前，不会向 Odoo 写入任何内容。",
+      "save": "保存到计划",
+      "saveFailed": "无法保存到计划"
+    },
+    "locked": {
+      "noQuota": "您今天没有剩余的提问次数。可从 {{when}} 起再次提问。",
+      "noQuotaLater": "您今天没有剩余的提问次数。请明天再问。",
+      "budget": "公司的助手预算已用完。可从 {{when}} 起再次提问。",
+      "budgetLater": "公司的助手预算已用完。请联系您的管理员。",
+      "disabled": "助手已关闭。请联系您的管理员。"
+    },
+    "voice": {
+      "hold": "按住说话",
+      "listening": "正在聆听…松开发送",
+      "slideCancel": "松开取消",
+      "sending": "识别中…",
+      "toVoice": "语音提问",
+      "mute": "停止朗读回答",
+      "unmute": "朗读回答",
+      "denied": "应用无权使用麦克风。请在“设置”中允许，以便语音提问。",
+      "openSettings": "打开设置",
+      "holdAgain": "已允许使用麦克风。请按住按钮说话。",
+      "noSpeech": "没听清。请按住按钮，并靠近手机说话。",
+      "busy": "其他应用正在使用麦克风。请重试。",
+      "failed": "无法识别语音。请重试或输入您的问题。",
+      "language": "手机没有此语言的语音识别包。",
+      "unsupported": "此手机无法在设备上识别该语言的语音，因此助手仅使用文字。您的语音不会被发送到任何地方。",
+      "needDownload": "要语音提问，手机需要此语言的语音识别包（在手机上识别，您的语音不会被发送到任何地方）。",
+      "download": "下载语言包",
+      "downloading": "手机正在下载语言包。完成后，请再次点按语音按钮。",
+      "downloadFailed": "语言包未下载（已取消或网络错误）。点按重试。",
+      "noVoice": "手机没有可朗读此语言的语音：回答仅以文字显示。",
+      "close": "关闭"
+    },
+    "errors": {
+      "quota": "您今天没有剩余的提问次数。",
+      "disabled": "助手已关闭。请联系您的管理员。",
+      "provider": "助手出现问题。请几分钟后重试。",
+      "timeout": "助手回答耗时过长。请重试。",
+      "bad_request": "助手没有理解。请换种方式提问。",
+      "interrupted": "回答被中断。请重试。",
+      "generic": "出了点问题。请重试。"
+    }
   }
 }
