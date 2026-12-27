@@ -143,6 +143,7 @@
     "invalid_credentials": "Falscher Benutzername oder falsches Passwort",
     "totp_required": "Geben Sie Ihren Zwei-Faktor-Code ein",
     "totp_invalid": "Ungültiger Zwei-Faktor-Code",
+    "totp_locked": "Zu viele falsche Codes. Versuchen Sie es in einer Stunde erneut",
     "totp_multi_db": "Konten mit Zwei-Faktor-Authentifizierung auf Servern mit mehreren Datenbanken werden noch nicht unterstützt. Wenden Sie sich an Ihren Administrator.",
     "no_session": "Der Server hat keine Sitzung zurückgegeben",
     "db_required": "Bitte wählen Sie eine Datenbank",
@@ -250,6 +251,7 @@
     "features": "Funktionen",
     "view": "Ansehen",
     "tiles": {
+      "assistant": "Assistent",
       "stockScan": "Barcode-Suche",
       "stockReceipts": "Wareneingänge",
       "stockDeliveries": "Lieferungen",
@@ -980,5 +982,99 @@
     "queuedTitle_one": "Angebot für {{name}} ({{count}} Produkt)",
     "queuedTitle": "Angebot für {{name}} ({{count}} Produkte)",
     "open": "Schnellauftrag"
+  },
+  "assistant": {
+    "title": "Assistent",
+    "unavailable": "Der Assistent ist auf diesem System nicht verfügbar. Bitte wenden Sie sich an Ihren Administrator.",
+    "intro": "Fragen Sie in einfachen Worten nach den Zahlen Ihres Unternehmens. Jede Antwort enthält die Zahlen, auf denen sie beruht: Tippen Sie, um sie zu sehen.",
+    "groups": {
+      "suggested": "Vorschläge für Sie",
+      "frequent": "Sie fragen oft"
+    },
+    "placeholder": "Den Assistenten fragen…",
+    "send": "Frage senden",
+    "reset": "Neues Gespräch",
+    "mockBanner": "Beispieldaten: Der Server hat kein Assistenten-Modul, die Antworten sind simuliert.",
+    "thinking": "Denke nach…",
+    "stop": "Antwort stoppen",
+    "quota": "Heute noch {{left}}/{{total}} Fragen",
+    "plan": "Plan",
+    "steps": {
+      "summary_one": "{{count}} Schritt geprüft · {{seconds}} s",
+      "summary": "{{count}} Schritte geprüft · {{seconds}} s",
+      "stopped": "Angehalten"
+    },
+    "retry": "Erneut versuchen",
+    "compare": "{{percent}} gegenüber {{label}}",
+    "unchanged": "Unverändert gegenüber {{label}}",
+    "moreRows": "und {{count}} weitere Datensätze",
+    "openFailed": "Die Zahlen konnten nicht geöffnet werden. Bitte versuchen Sie es erneut.",
+    "noRows": "Keine Datensätze",
+    "planCard": {
+      "expires": "Gültig bis {{when}}",
+      "confirm": "Bestätigen",
+      "edit": "Bearbeiten",
+      "discard": "Verwerfen",
+      "discardAsk": "Plan verwerfen?",
+      "discardAskBody": "Ihre Änderungen an den Schritten gehen verloren.",
+      "keep": "Behalten",
+      "askAgain": "Erneut fragen",
+      "writeNote": "In Odoo wird nichts geschrieben, bis Sie auf Bestätigen tippen.",
+      "confirmFailed": "Nicht bestätigt: Die Verbindung wurde unterbrochen oder der Server ist ausgefallen. Prüfen Sie das Netzwerk und versuchen Sie es erneut.",
+      "discardFailed": "Der Plan wurde nicht verworfen. Bitte versuchen Sie es erneut.",
+      "handedOff": "Ein Schritt, der weitere Eingaben braucht, wurde in Odoo geöffnet. Schließen Sie ihn dort ab und sehen Sie das Ergebnis dann im Datensatz.",
+      "done": "Erledigt",
+      "discarded": "Plan verworfen",
+      "state": {
+        "changed": "Die Daten haben sich seit der Erstellung des Plans geändert. Fragen Sie erneut nach einem neuen Plan.",
+        "expired": "Der Plan ist abgelaufen. Fragen Sie erneut nach einem neuen Plan.",
+        "failed": "Der Plan konnte nicht ausgeführt werden. Bitte fragen Sie erneut."
+      }
+    },
+    "planStep": {
+      "title": "Schritt bearbeiten",
+      "note": "Dies ändert nur den Plan; in Odoo wird nichts geschrieben, bis Sie auf der Karte auf Bestätigen tippen.",
+      "save": "Im Plan speichern",
+      "saveFailed": "Speichern im Plan nicht möglich"
+    },
+    "locked": {
+      "noQuota": "Sie haben heute keine Fragen mehr. Ab {{when}} können Sie wieder fragen.",
+      "noQuotaLater": "Sie haben heute keine Fragen mehr. Bitte fragen Sie morgen wieder.",
+      "budget": "Das Assistenten-Budget des Unternehmens ist aufgebraucht. Ab {{when}} können Sie wieder fragen.",
+      "budgetLater": "Das Assistenten-Budget des Unternehmens ist aufgebraucht. Bitte wenden Sie sich an Ihren Administrator.",
+      "disabled": "Der Assistent ist ausgeschaltet. Bitte wenden Sie sich an Ihren Administrator."
+    },
+    "voice": {
+      "hold": "Zum Sprechen halten",
+      "listening": "Ich höre zu… zum Senden loslassen",
+      "slideCancel": "Zum Abbrechen loslassen",
+      "sending": "Erkenne…",
+      "toVoice": "Per Sprache fragen",
+      "mute": "Antworten nicht mehr vorlesen",
+      "unmute": "Antworten vorlesen",
+      "denied": "Die App darf das Mikrofon nicht verwenden. Erlauben Sie es in den Einstellungen, um per Sprache zu fragen.",
+      "openSettings": "Einstellungen öffnen",
+      "holdAgain": "Mikrofon erlaubt. Halten Sie die Taste zum Sprechen gedrückt.",
+      "noSpeech": "Das habe ich nicht verstanden. Halten Sie die Taste und sprechen Sie näher am Telefon.",
+      "busy": "Eine andere App verwendet das Mikrofon. Versuchen Sie es erneut.",
+      "failed": "Die Sprache konnte nicht erkannt werden. Versuchen Sie es erneut oder tippen Sie Ihre Frage.",
+      "language": "Auf dem Telefon ist kein Spracherkennungspaket für diese Sprache installiert.",
+      "unsupported": "Dieses Telefon kann Sprache in dieser Sprache nicht auf dem Gerät erkennen, daher nutzt der Assistent nur Text. Ihre Stimme wird nirgendwohin gesendet.",
+      "needDownload": "Um per Sprache zu fragen, braucht das Telefon das Spracherkennungspaket für diese Sprache (die Erkennung erfolgt auf dem Telefon, Ihre Stimme wird nirgendwohin gesendet).",
+      "download": "Sprachpaket herunterladen",
+      "downloading": "Das Telefon lädt das Sprachpaket herunter. Tippen Sie danach erneut auf die Sprachtaste.",
+      "downloadFailed": "Das Sprachpaket wurde nicht heruntergeladen (abgebrochen oder Netzwerkfehler). Tippen Sie zum erneuten Versuch.",
+      "noVoice": "Das Telefon hat keine Stimme, um diese Sprache vorzulesen: Antworten werden nur als Text angezeigt.",
+      "close": "Schließen"
+    },
+    "errors": {
+      "quota": "Sie haben heute keine Fragen mehr.",
+      "disabled": "Der Assistent ist ausgeschaltet. Bitte wenden Sie sich an Ihren Administrator.",
+      "provider": "Beim Assistenten ist ein Problem aufgetreten. Bitte versuchen Sie es in einigen Minuten erneut.",
+      "timeout": "Der Assistent hat zu lange für die Antwort gebraucht. Bitte versuchen Sie es erneut.",
+      "bad_request": "Der Assistent hat das nicht verstanden. Bitte formulieren Sie Ihre Frage anders.",
+      "interrupted": "Die Antwort wurde abgebrochen. Bitte versuchen Sie es erneut.",
+      "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+    }
   }
 }
