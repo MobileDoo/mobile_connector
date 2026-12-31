@@ -83,14 +83,14 @@ How each person uses the app day to day, one chapter per role (employees, manage
 
 Short videos of the web and the mobile app, with English and Vietnamese subtitles, in the YouTube playlist [MobileDoo User guide](https://www.youtube.com/watch?v=KxSjWSjO9VM&list=PLKy9BYKGzR5w).
 
-## Get the app
+## Get the app and the guides
 
-| Android | iPhone |
-|---|---|
-| ![QR code of MobileDoo on Google Play](mobile_connector/static/description/google-play-qr.png) | ![QR code of MobileDoo on the App Store](mobile_connector/static/description/app-store-qr.png) |
-| [MobileDoo on Google Play](https://play.google.com/store/apps/details?id=com.mobiledoo&hl=en) | [MobileDoo on the App Store](https://apps.apple.com/app/id6825443302) |
+| Android | iPhone | Video guides | User guide |
+|---|---|---|---|
+| ![QR code of MobileDoo on Google Play](mobile_connector/static/description/google-play-qr.png) | ![QR code of MobileDoo on the App Store](mobile_connector/static/description/app-store-qr.png) | ![QR code of the video guides on YouTube](mobile_connector/static/description/youtube-qr.png) | ![QR code of the MobileDoo user guide](mobile_connector/static/description/user-guide-qr.png) |
+| [MobileDoo on Google Play](https://play.google.com/store/apps/details?id=com.mobiledoo&hl=en) | [MobileDoo on the App Store](https://apps.apple.com/app/id6825443302) | [Playlist on YouTube](https://www.youtube.com/watch?v=KxSjWSjO9VM&list=PLKy9BYKGzR5w) | [User guide](https://mobiledoo.pages.dev/guide/) |
 
-Scan the code with the camera of the phone, or open the link.
+Scan a code with the camera of the phone, or open its link.
 
 Open the app, scan the QR code of *Settings › Mobile* in Odoo (or type the server address) and sign in with your Odoo account.
 
