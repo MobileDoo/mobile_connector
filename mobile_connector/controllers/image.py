@@ -83,3 +83,21 @@ class MobileImageController(http.Controller):
             return request.not_found()
         # An attachment never changes: cached for long.
         return stream.get_response(max_age=86400 * 30, immutable=True)
+
+    @http.route('/mobile/api/v1/attachment/<int:attachment_id>/file', type='http', auth='mobile', methods=['GET'],
+                csrf=False, save_session=False)
+    def attachment_file(self, attachment_id, **_kwargs):
+        """A PDF attached to a record or sent in a conversation (API 1.29), with the access rights of the web: the app
+        draws its pages. 404 for anything else, also for an attachment that is only a link: following it would take the
+        device token to another server."""
+        try:
+            attachment = request.env['ir.binary']._find_record(res_model='ir.attachment', res_id=attachment_id)
+            if attachment.type != 'binary' or attachment.mimetype != 'application/pdf':
+                return request.not_found()
+            stream = request.env['ir.binary']._get_stream_from(attachment, 'raw')
+        except (AccessError, MissingError, ValueError):
+            return request.not_found()
+        # Not kept by proxies or by the phone: the app deletes its copy when the document is closed.
+        response = stream.get_response(as_attachment=True, max_age=0)
+        response.headers['Cache-Control'] = 'private, no-store'
+        return response

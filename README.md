@@ -1,6 +1,6 @@
 # Mobile Connector
 
-![Odoo 20.0](https://img.shields.io/badge/Odoo-20.0-714B67) ![License LGPL-3](https://img.shields.io/badge/license-LGPL--3-blue) ![Version 20.0.1.30.2](https://img.shields.io/badge/version-20.0.1.30.2-informational)
+![Odoo 20.0](https://img.shields.io/badge/Odoo-20.0-714B67) ![License LGPL-3](https://img.shields.io/badge/license-LGPL--3-blue) ![Version 20.0.1.31.0](https://img.shields.io/badge/version-20.0.1.31.0-informational)
 
 > Stable REST-like API, device tokens, form spec engine and push notifications for the MobileDoo app.
 
@@ -9,7 +9,7 @@ Odoo 20 addon of [MobileDoo](https://github.com/MobileDoo) (`mobile_connector`).
 ## Overview
 
 `mobile_connector` is the server side of [MobileDoo](https://github.com/MobileDoo). It exposes one **stable, versioned HTTP API**
-(`/mobile/api/v1`, currently API **1.28**) between the mobile app and Odoo, so the app never touches the ORM and the
+(`/mobile/api/v1`, currently API **1.29**) between the mobile app and Odoo, so the app never touches the ORM and the
 same app talks to Odoo 17, 18, 19 and 20. Differences between Odoo releases are absorbed here, one branch per release.
 
 The addon is a framework as much as a feature: it provides authentication, a server-side form engine, generic record services,
@@ -75,16 +75,22 @@ To upgrade after pulling a newer version: `odoo -d <database> -u mobile_connecto
 
 Step by step, from the modules to the phones: server configuration, rights, home screens per role, push notifications and an acceptance checklist. [Installation guide](https://mobiledoo.pages.dev/install/) ([PDF](https://mobiledoo.pages.dev/install/MobileDoo-00-Installation-Guide.pdf)), also in Vietnamese: [Hướng dẫn cài đặt](https://mobiledoo.pages.dev/install/vi/).
 
+### User guide
+
+How each person uses the app day to day, one chapter per role (employees, managers, salespeople, warehouse, drivers, field service, factory). Start with chapters 1 and 2 (installation and configuration), then the chapter of each role: [User guide](https://mobiledoo.pages.dev/guide/) ([PDF](https://mobiledoo.pages.dev/guide/MobileDoo-User-Guide.pdf)), also in Vietnamese: [Hướng dẫn sử dụng](https://mobiledoo.pages.dev/guide/vi/) ([PDF](https://mobiledoo.pages.dev/guide/MobileDoo-Huong-dan-su-dung.pdf)).
+
 ### Video guides
 
-Short videos of the web and the mobile app, with English and Vietnamese subtitles, on the MobileDoo YouTube channel: [youtube.com/@Doo-tnq](https://www.youtube.com/@Doo-tnq).
+Short videos of the web and the mobile app, with English and Vietnamese subtitles, in the YouTube playlist [MobileDoo User guide](https://www.youtube.com/watch?v=KxSjWSjO9VM&list=PLKy9BYKGzR5w).
 
 ## Get the app
 
-![QR code of MobileDoo on the App Store](mobile_connector/static/description/app-store-qr.png)
+| Android | iPhone |
+|---|---|
+| ![QR code of MobileDoo on Google Play](mobile_connector/static/description/google-play-qr.png) | ![QR code of MobileDoo on the App Store](mobile_connector/static/description/app-store-qr.png) |
+| [MobileDoo on Google Play](https://play.google.com/store/apps/details?id=com.mobiledoo&hl=en) | [MobileDoo on the App Store](https://apps.apple.com/app/id6825443302) |
 
-- **iPhone**: [MobileDoo on the App Store](https://apps.apple.com/app/id6825443302) (or scan the code with the iPhone camera).
-- **Android**: coming soon on Google Play (in testing).
+Scan the code with the camera of the phone, or open the link.
 
 Open the app, scan the QR code of *Settings › Mobile* in Odoo (or type the server address) and sign in with your Odoo account.
 
