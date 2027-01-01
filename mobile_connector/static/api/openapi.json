@@ -2,8 +2,8 @@
  "openapi": "3.1.0",
  "info": {
   "title": "MobileDoo API",
-  "version": "1.29",
-  "description": "REST-style JSON API of the **MobileDoo** modules (`mobile_connector` + `mobile_hr`, `mobile_hr_*`,\n`mobile_purchase`, `mobile_sale`, `mobile_stock`, `mobile_mrp`, `mobile_project`, `mobile_delivery_tracking`,\n`mobile_assistant`) for Odoo 16+.\nIt is what the MobileDoo app uses, and it can be used by third-party systems (portals, chat bots,\nother ERPs, integration platforms).\n\n## Conventions\n- Every operation is `POST` with a JSON body (`{}` when empty) and answers\n  `{\"ok\": true, \"data\": ...}` or `{\"ok\": false, \"error\": {\"code\", \"message\"}}` with an HTTP 4xx/5xx status.\n- **Authentication**: `POST /auth/login` once, then `Authorization: Bearer <device_token>`.\n  An invalid/revoked token is answered by Odoo's auth layer with **HTTP 401 and an HTML body** (not JSON).\n- **Rights**: everything runs as the logged-in Odoo user (ACL, record rules, `access` capabilities).\n- **Language**: `X-Mobile-Lang: fr_FR` returns labels and business messages in that language (if enabled on Odoo).\n- **Values**: see `FieldValue` (\"mobile format\"): many2one `[id, \"name\"]`, dates as strings, `false` for empty.\n- **Versioning**: `api_version` from `/info` (currently 1.29). Minor = backwards compatible additions;\n  a different major is incompatible.\n- **Browsers**: CORS is not enabled; call the API from a server.\n\n## Integrating a third-party system\n1. Create a dedicated internal Odoo user with exactly the rights the integration needs.\n2. `POST /auth/login` with a stable `device.device_uid` (e.g. `erp-connector-acme`) and keep the token in a secret store.\n3. Revoke it any time in *Settings > Mobile App > Devices* (or `POST /auth/logout`).\n4. Prefer `/records/{service}/*` and the form spec: business rules, onchanges and customer modules apply as in Odoo.",
+  "version": "1.30",
+  "description": "REST-style JSON API of the **MobileDoo** modules (`mobile_connector` + `mobile_hr`, `mobile_hr_*`,\n`mobile_purchase`, `mobile_sale`, `mobile_stock`, `mobile_mrp`, `mobile_project`, `mobile_delivery_tracking`,\n`mobile_assistant`) for Odoo 16+.\nIt is what the MobileDoo app uses, and it can be used by third-party systems (portals, chat bots,\nother ERPs, integration platforms).\n\n## Conventions\n- Every operation is `POST` with a JSON body (`{}` when empty) and answers\n  `{\"ok\": true, \"data\": ...}` or `{\"ok\": false, \"error\": {\"code\", \"message\"}}` with an HTTP 4xx/5xx status.\n- **Authentication**: `POST /auth/login` once, then `Authorization: Bearer <device_token>`.\n  An invalid/revoked token is answered by Odoo's auth layer with **HTTP 401 and an HTML body** (not JSON).\n- **Rights**: everything runs as the logged-in Odoo user (ACL, record rules, `access` capabilities).\n- **Language**: `X-Mobile-Lang: fr_FR` returns labels and business messages in that language (if enabled on Odoo).\n- **Values**: see `FieldValue` (\"mobile format\"): many2one `[id, \"name\"]`, dates as strings, `false` for empty.\n- **Versioning**: `api_version` from `/info` (currently 1.30). Minor = backwards compatible additions;\n  a different major is incompatible.\n- **Browsers**: CORS is not enabled; call the API from a server.\n\n## Integrating a third-party system\n1. Create a dedicated internal Odoo user with exactly the rights the integration needs.\n2. `POST /auth/login` with a stable `device.device_uid` (e.g. `erp-connector-acme`) and keep the token in a secret store.\n3. Revoke it any time in *Settings > Mobile App > Devices* (or `POST /auth/logout`).\n4. Prefer `/records/{service}/*` and the form spec: business rules, onchanges and customer modules apply as in Odoo.",
   "license": {
    "name": "LGPL-3.0",
    "identifier": "LGPL-3.0-only"
@@ -380,6 +380,73 @@
       "$ref": "#/components/responses/E500"
      }
     },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Lang"
+     },
+     {
+      "$ref": "#/components/parameters/Companies"
+     }
+    ]
+   }
+  },
+  "/me/card": {
+   "post": {
+    "tags": [
+     "Authentication"
+    ],
+    "summary": "Business card of the current user",
+    "operationId": "my_card",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "ok",
+          "data"
+         ],
+         "properties": {
+          "ok": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/BusinessCard"
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/E400"
+     },
+     "401": {
+      "$ref": "#/components/responses/E401"
+     },
+     "403": {
+      "$ref": "#/components/responses/E403"
+     },
+     "500": {
+      "$ref": "#/components/responses/E500"
+     }
+    },
+    "description": "Work details only, from the employee file (title, work mobile, work phone, work e-mail, work address), without an employee from the user and the company. Private fields, and the phone and address of the user's contact, are never returned. The app puts it in a QR code as a vCard, with the logo of the company in the middle (its app logo, else the one of its documents; false when it has none). Since API 1.30.",
     "requestBody": {
      "required": true,
      "content": {
@@ -9778,7 +9845,7 @@
     "properties": {
      "api_version": {
       "type": "string",
-      "example": "1.29"
+      "example": "1.30"
      },
      "odoo_version": {
       "type": "string",
@@ -10208,6 +10275,171 @@
     "required": [
      "user",
      "site"
+    ],
+    "additionalProperties": false
+   },
+   "BusinessCard": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "example": "Nguyễn Văn An"
+     },
+     "title": {
+      "oneOf": [
+       {
+        "type": "string"
+       },
+       {
+        "const": false
+       }
+      ]
+     },
+     "company": {
+      "type": "string"
+     },
+     "logo": {
+      "oneOf": [
+       {
+        "type": "object",
+        "properties": {
+         "image": {
+          "type": "string",
+          "description": "PNG on white, as a data URI, 256 px at most"
+         },
+         "width": {
+          "type": "integer"
+         },
+         "height": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "image",
+         "width",
+         "height"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "const": false
+       }
+      ]
+     },
+     "mobile": {
+      "oneOf": [
+       {
+        "type": "string"
+       },
+       {
+        "const": false
+       }
+      ]
+     },
+     "phone": {
+      "oneOf": [
+       {
+        "type": "string"
+       },
+       {
+        "const": false
+       }
+      ]
+     },
+     "email": {
+      "oneOf": [
+       {
+        "type": "string"
+       },
+       {
+        "const": false
+       }
+      ]
+     },
+     "website": {
+      "oneOf": [
+       {
+        "type": "string"
+       },
+       {
+        "const": false
+       }
+      ]
+     },
+     "address": {
+      "type": "object",
+      "properties": {
+       "street": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "const": false
+         }
+        ]
+       },
+       "city": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "const": false
+         }
+        ]
+       },
+       "state": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "const": false
+         }
+        ]
+       },
+       "zip": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "const": false
+         }
+        ]
+       },
+       "country": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "const": false
+         }
+        ]
+       }
+      },
+      "required": [
+       "street",
+       "city",
+       "state",
+       "zip",
+       "country"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "name",
+     "title",
+     "company",
+     "logo",
+     "mobile",
+     "phone",
+     "email",
+     "website",
+     "address"
     ],
     "additionalProperties": false
    },

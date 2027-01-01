@@ -6,14 +6,14 @@ import json
 import os
 from urllib.parse import urlencode
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 from odoo import api, models, release
 from odoo.osv import expression
 from odoo.tools import SQL
 
 # Bump the minor version for backwards-compatible additions, the major one for breaking changes.
-API_VERSION = '1.29'
+API_VERSION = '1.30'
 DEFAULT_POLL_INTERVAL = 20
 # App UI strings per Odoo language code: app_i18n/fr_FR.json, app_i18n/ja_JP.json...
 APP_I18N_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'app_i18n')
@@ -211,6 +211,77 @@ class MobileApi(models.AbstractModel):
                 'department': [employee.department_id.id, employee.department_id.name] if employee.department_id else False,
             } if employee else False
         return info
+
+    @api.model
+    def _mobile_card_logo(self, company):
+        """The logo in the middle of the code: {image, width, height}, or False.
+
+        The app logo of the company if it has one (made for a small square), else the logo of its documents, unless that
+        is the "Your logo" picture Odoo gives every company. On white and without its margins, as the code is white too.
+        """
+        for name in ('mobile_logo', 'logo'):
+            value = company[name]
+            if not value or (name == 'logo' and company.uses_default_logo):
+                continue
+            try:
+                # Odoo 20 hands out the file, the versions before it base64.
+                raw = value.content if hasattr(value, 'content') else base64.b64decode(value)
+                logo = Image.open(io.BytesIO(raw)).convert('RGBA')
+            except (OSError, ValueError, Image.DecompressionBombError):
+                continue  # an SVG, which the phone cannot draw, or a broken file
+            white = Image.new('RGBA', logo.size, 'white')
+            logo = Image.alpha_composite(white, logo).convert('RGB')
+            box = ImageChops.difference(logo, white.convert('RGB')).getbbox()
+            if not box:
+                continue  # a white logo on nothing: it would be a hole in the code
+            logo = logo.crop(box)
+            logo.thumbnail((256, 256))
+            output = io.BytesIO()
+            logo.save(output, 'PNG', optimize=True)
+            return {
+                'image': 'data:image/png;base64,' + base64.b64encode(output.getvalue()).decode(),
+                'width': logo.width,
+                'height': logo.height,
+            }
+        return False
+
+    @api.model
+    def _mobile_card(self):
+        """The business card of the CURRENT user (since API 1.30): the phone shows it as a QR code anybody can scan.
+
+        Only work details, from the employee file: never its private fields, nor the phone and the address of the
+        user's contact, which may be personal. Empty details are False.
+        """
+        user = self.env.user.sudo()
+        employee = user.employee_id if 'employee_id' in user._fields else None
+        company = (employee and employee.company_id) or self.env.company.sudo()
+        place = company.partner_id
+        if employee:
+            title = employee.job_title
+            mobile, phone, email = employee.mobile_phone, employee.work_phone, employee.work_email
+            # A work address that belongs to no company may be somebody's home. (Odoo 20: `is_company` needs a tax ID.)
+            owner = employee.address_id.commercial_partner_id
+            if owner.is_company or owner == company.partner_id.commercial_partner_id:
+                place = employee.address_id
+        else:
+            title, mobile, phone, email = user.partner_id.function, False, False, user.partner_id.email
+        return {
+            'name': (employee or user).name,
+            'title': title or False,
+            'company': company.name,
+            'logo': self._mobile_card_logo(company),
+            'mobile': mobile or False,
+            'phone': phone or False,
+            'email': email or False,
+            'website': company.website or False,
+            'address': {
+                'street': ', '.join(line for line in (place.street, place.street2) if line) or False,
+                'city': place.city or False,
+                'state': place.state_id.name or False,
+                'zip': place.zip or False,
+                'country': place.country_id.name or False,
+            },
+        }
 
     # ------------------------------------------------------------------
     # Per-user access
