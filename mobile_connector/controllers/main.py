@@ -127,6 +127,11 @@ class MobileConnectorController(http.Controller):
             'access_version': api._mobile_access_version(),
         }
 
+    @mobile_route('/mobile/api/v1/me/card')
+    def my_card(self, payload):
+        """The caller's own business card (API 1.30)."""
+        return request.env['mobile.api']._mobile_card()
+
     @mobile_route('/mobile/api/v1/device/push_token')
     def push_token(self, payload):
         """Store (or clear with null) the FCM token of the calling device, and the public key of the phone for end-to-end
